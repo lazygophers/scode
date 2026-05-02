@@ -14,8 +14,8 @@ use scode_plugin::context::{EstimateCounter, TokenCounter};
 use scode_plugin::registry::{PluginInstance, PluginRegistry};
 use scode_plugin::traits::{LlmProvider, Plugin};
 use scode_plugin::types::{
-    ChatOptions, ContentBlock, HealthStatus, Message, ModelInfo, PluginMetadata, PluginType,
-    Role, StreamEvent,
+    ChatOptions, ContentBlock, HealthStatus, Message, ModelInfo, PluginMetadata, PluginType, Role,
+    StreamEvent,
 };
 
 use crate::client::AnthropicClient;
@@ -196,15 +196,14 @@ impl Plugin for AnthropicProvider {
         info!("Initializing Anthropic provider");
 
         // 1. 读取 provider 配置
-        let provider_config = config.providers.get(PROVIDER_NAME).ok_or_else(|| {
-            ScodeError::ConfigError {
-                message: format!(
-                    "provider '{}' not found in config.providers",
-                    PROVIDER_NAME
-                ),
-                source: None,
-            }
-        })?;
+        let provider_config =
+            config
+                .providers
+                .get(PROVIDER_NAME)
+                .ok_or_else(|| ScodeError::ConfigError {
+                    message: format!("provider '{}' not found in config.providers", PROVIDER_NAME),
+                    source: None,
+                })?;
 
         // 2. 校验 api_key
         if provider_config.api_key.is_empty() {
@@ -245,9 +244,7 @@ impl Plugin for AnthropicProvider {
         }
 
         // 5. 读取 max_tokens 默认值
-        self.default_max_tokens = provider_config
-            .max_tokens
-            .unwrap_or(DEFAULT_MAX_TOKENS);
+        self.default_max_tokens = provider_config.max_tokens.unwrap_or(DEFAULT_MAX_TOKENS);
 
         self.state = ProviderState::Initialized;
         info!(
@@ -318,11 +315,14 @@ impl LlmProvider for AnthropicProvider {
             });
         }
 
-        let client = self.client.as_ref().ok_or_else(|| ScodeError::ProviderError {
-            provider: PROVIDER_NAME.to_string(),
-            message: "client not initialized".to_string(),
-            source: None,
-        })?;
+        let client = self
+            .client
+            .as_ref()
+            .ok_or_else(|| ScodeError::ProviderError {
+                provider: PROVIDER_NAME.to_string(),
+                message: "client not initialized".to_string(),
+                source: None,
+            })?;
 
         // 1. 转换工具定义（如果有）
         let tools = if options.tools.is_empty() {
@@ -407,10 +407,7 @@ pub fn create_anthropic_provider() -> AnthropicProvider {
 /// # Errors
 /// - `ScodeError::ConfigError`: api_key 为空或 provider 配置缺失
 /// - `ScodeError::PluginError`: 同名插件已注册
-pub fn register_anthropic(
-    registry: &mut PluginRegistry,
-    config: &ScodeConfig,
-) -> Result<()> {
+pub fn register_anthropic(registry: &mut PluginRegistry, config: &ScodeConfig) -> Result<()> {
     let mut provider = create_anthropic_provider();
     provider.init(config)?;
     registry.register(PluginInstance::Llm(Box::new(provider)))?;
@@ -421,9 +418,9 @@ pub fn register_anthropic(
 #[cfg(test)]
 mod tests {
     use super::*;
+    use scode_config::model::{ProviderConfig, RetryConfig};
     use serde_json::json;
     use std::collections::HashMap;
-    use scode_config::model::{ProviderConfig, RetryConfig};
 
     // ── 辅助函数 ─────────────────────────────
 
@@ -450,11 +447,7 @@ mod tests {
     /// 创建指定 models 的配置
     fn test_config_with_models(api_key: &str, models: Vec<String>) -> ScodeConfig {
         let mut config = test_config(api_key);
-        config
-            .providers
-            .get_mut("anthropic")
-            .unwrap()
-            .models = models;
+        config.providers.get_mut("anthropic").unwrap().models = models;
         config
     }
 
@@ -524,10 +517,7 @@ mod tests {
     #[test]
     fn test_init_with_model_filter() {
         let mut provider = create_anthropic_provider();
-        let config = test_config_with_models(
-            "sk-test-key",
-            vec!["claude-sonnet-4-6".to_string()],
-        );
+        let config = test_config_with_models("sk-test-key", vec!["claude-sonnet-4-6".to_string()]);
 
         provider.init(&config).unwrap();
         assert_eq!(provider.models.len(), 1);
@@ -538,11 +528,7 @@ mod tests {
     fn test_init_with_custom_max_tokens() {
         let mut provider = create_anthropic_provider();
         let mut config = test_config("sk-test-key");
-        config
-            .providers
-            .get_mut("anthropic")
-            .unwrap()
-            .max_tokens = Some(4096);
+        config.providers.get_mut("anthropic").unwrap().max_tokens = Some(4096);
 
         provider.init(&config).unwrap();
         assert_eq!(provider.default_max_tokens, 4096);
@@ -552,11 +538,8 @@ mod tests {
     fn test_init_with_custom_base_url() {
         let mut provider = create_anthropic_provider();
         let mut config = test_config("sk-test-key");
-        config
-            .providers
-            .get_mut("anthropic")
-            .unwrap()
-            .base_url = Some("https://custom.api.com".to_string());
+        config.providers.get_mut("anthropic").unwrap().base_url =
+            Some("https://custom.api.com".to_string());
 
         let result = provider.init(&config);
         assert!(result.is_ok());
@@ -832,7 +815,7 @@ mod tests {
     #[test]
     fn test_register_anthropic_bad_config() {
         let mut registry = PluginRegistry::new();
-        let config = test_config("");  // 空 API key
+        let config = test_config(""); // 空 API key
 
         let result = register_anthropic(&mut registry, &config);
         assert!(result.is_err());
@@ -843,9 +826,9 @@ mod tests {
     mod integration {
         use super::*;
         use futures::StreamExt;
+        use scode_plugin::types::ToolDefinition;
         use wiremock::matchers::{header, method, path};
         use wiremock::{Mock, MockServer, ResponseTemplate};
-        use scode_plugin::types::ToolDefinition;
 
         /// 创建指向 mock server 的配置
         fn mock_config(server_url: &str, api_key: &str) -> ScodeConfig {
@@ -863,7 +846,7 @@ mod tests {
             ScodeConfig {
                 providers,
                 retry: RetryConfig {
-                    max_attempts: 1,  // 测试中不重试
+                    max_attempts: 1, // 测试中不重试
                     ..RetryConfig::default()
                 },
                 ..ScodeConfig::default()
@@ -894,8 +877,7 @@ mod tests {
                 .and(header("x-api-key", "sk-mock-key"))
                 .and(header("content-type", "application/json"))
                 .respond_with(
-                    ResponseTemplate::new(200)
-                        .set_body_raw(sse_body, "text/event-stream"),
+                    ResponseTemplate::new(200).set_body_raw(sse_body, "text/event-stream"),
                 )
                 .mount(&mock_server)
                 .await;
@@ -969,8 +951,7 @@ mod tests {
             Mock::given(method("POST"))
                 .and(path("/v1/messages"))
                 .respond_with(
-                    ResponseTemplate::new(200)
-                        .set_body_raw(sse_body, "text/event-stream"),
+                    ResponseTemplate::new(200).set_body_raw(sse_body, "text/event-stream"),
                 )
                 .mount(&mock_server)
                 .await;
@@ -1044,8 +1025,7 @@ mod tests {
             Mock::given(method("POST"))
                 .and(path("/v1/messages"))
                 .respond_with(
-                    ResponseTemplate::new(200)
-                        .set_body_raw(sse_body, "text/event-stream"),
+                    ResponseTemplate::new(200).set_body_raw(sse_body, "text/event-stream"),
                 )
                 .expect(1)
                 .mount(&mock_server)

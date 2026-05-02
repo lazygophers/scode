@@ -10,10 +10,7 @@ use crate::startup::RuntimeState;
 ///
 /// 判断输入是 slash 命令还是普通消息，分别路由。
 #[allow(dead_code)]
-pub async fn handle_user_input(
-    input: &str,
-    state: &mut RuntimeState,
-) -> Result<()> {
+pub async fn handle_user_input(input: &str, state: &mut RuntimeState) -> Result<()> {
     let trimmed = input.trim();
     if trimmed.is_empty() {
         return Ok(());

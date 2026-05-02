@@ -1,9 +1,9 @@
 // crates/scode-cmd/src/registry.rs
 
-use std::collections::HashMap;
 use crate::parser::parse_command_input;
 use crate::types::{CommandContext, CommandDef, CommandResult};
 use scode_core::{Result, ScodeError};
+use std::collections::HashMap;
 use tracing::debug;
 
 /// 命令注册表
@@ -125,9 +125,9 @@ impl std::fmt::Debug for CommandRegistry {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::types::CommandHandler;
     use scode_config::ScodeConfig;
     use scode_core::bus::MessageBus;
-    use crate::types::CommandHandler;
 
     // ── 测试辅助函数 ──
 
@@ -271,7 +271,10 @@ mod tests {
 
         let result = registry.execute("/echo hello world", &mut ctx);
         assert!(result.is_ok());
-        assert_eq!(result.unwrap(), CommandResult::Message("echo: hello world".to_string()));
+        assert_eq!(
+            result.unwrap(),
+            CommandResult::Message("echo: hello world".to_string())
+        );
     }
 
     #[test]

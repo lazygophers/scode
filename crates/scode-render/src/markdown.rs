@@ -9,13 +9,13 @@ use syntect::parsing::SyntaxSet;
 
 use scode_config::ScodeConfig;
 use scode_core::Result;
+use scode_plugin::traits::{Plugin, Renderer};
 use scode_plugin::types::{
     HealthStatus, PluginMetadata, PluginType, RenderedLine, StyledSpan, TextStyle,
 };
-use scode_plugin::traits::{Plugin, Renderer};
 
 use crate::highlight::SyntectHighlighter;
-use crate::inline::{self, InlineStyleStack, COLOR_INLINE_CODE_FG, COLOR_INLINE_CODE_BG};
+use crate::inline::{self, InlineStyleStack, COLOR_INLINE_CODE_BG, COLOR_INLINE_CODE_FG};
 use crate::table::{ColumnAlignment, TableData};
 
 /// 默认代码块边框宽度
@@ -265,8 +265,10 @@ impl MarkdownRenderer {
 
                 // ── 表格 ──
                 Event::Start(Tag::Table(alignments)) => {
-                    let col_aligns: Vec<ColumnAlignment> =
-                        alignments.iter().map(|a| ColumnAlignment::from(*a)).collect();
+                    let col_aligns: Vec<ColumnAlignment> = alignments
+                        .iter()
+                        .map(|a| ColumnAlignment::from(*a))
+                        .collect();
                     table_data = Some(TableData::new(col_aligns));
                 }
                 Event::End(TagEnd::Table) => {
@@ -425,8 +427,8 @@ impl Renderer for MarkdownRenderer {
 mod tests {
     use super::*;
     use crate::inline::{
-        COLOR_HEADING_H1, COLOR_HEADING_H2, COLOR_HR, COLOR_INLINE_CODE_BG,
-        COLOR_INLINE_CODE_FG, COLOR_LINK_FG, COLOR_QUOTE_BAR,
+        COLOR_HEADING_H1, COLOR_HEADING_H2, COLOR_HR, COLOR_INLINE_CODE_BG, COLOR_INLINE_CODE_FG,
+        COLOR_LINK_FG, COLOR_QUOTE_BAR,
     };
 
     // ── 纯文本 ──
@@ -517,11 +519,7 @@ mod tests {
     fn test_inline_code() {
         let renderer = MarkdownRenderer::new();
         let lines = renderer.render("use `foo` here");
-        let code_span = lines[0]
-            .spans
-            .iter()
-            .find(|s| s.text == "foo")
-            .unwrap();
+        let code_span = lines[0].spans.iter().find(|s| s.text == "foo").unwrap();
         assert_eq!(code_span.style.fg, Some(COLOR_INLINE_CODE_FG));
         assert_eq!(code_span.style.bg, Some(COLOR_INLINE_CODE_BG));
     }

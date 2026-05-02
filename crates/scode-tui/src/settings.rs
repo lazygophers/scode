@@ -47,15 +47,9 @@ pub enum SettingsField {
         selected: usize,
     },
     /// 开关切换
-    Toggle {
-        label: String,
-        value: bool,
-    },
+    Toggle { label: String, value: bool },
     /// 只读展示
-    ReadOnly {
-        label: String,
-        value: String,
-    },
+    ReadOnly { label: String, value: String },
 }
 
 /// 按键处理返回的动作
@@ -172,12 +166,7 @@ impl SettingsState {
 
     fn build_model_fields(&self) -> Vec<SettingsField> {
         let mut fields = Vec::new();
-        let mut provider_names: Vec<String> = self
-            .draft_config
-            .providers
-            .keys()
-            .cloned()
-            .collect();
+        let mut provider_names: Vec<String> = self.draft_config.providers.keys().cloned().collect();
         provider_names.sort();
 
         for name in &provider_names {
@@ -330,7 +319,12 @@ impl SettingsState {
     fn apply_general_fields(&mut self) {
         for (i, field) in self.fields.iter().enumerate() {
             match (i, field) {
-                (0, SettingsField::Select { options, selected, .. }) => {
+                (
+                    0,
+                    SettingsField::Select {
+                        options, selected, ..
+                    },
+                ) => {
                     if let Some(model) = options.get(*selected) {
                         self.draft_config.general.default_model = model.clone();
                     }
@@ -342,7 +336,12 @@ impl SettingsState {
                         _ => Theme::Auto,
                     };
                 }
-                (2, SettingsField::Select { options, selected, .. }) => {
+                (
+                    2,
+                    SettingsField::Select {
+                        options, selected, ..
+                    },
+                ) => {
                     if let Some(lang) = options.get(*selected) {
                         self.draft_config.general.language = lang.clone();
                     }
@@ -409,8 +408,9 @@ impl SettingsState {
 
     /// 对 Select 字段切换到下一个选项（循环）
     pub fn toggle_select(&mut self) {
-        if let Some(SettingsField::Select { options, selected, .. }) =
-            self.fields.get_mut(self.selected_field)
+        if let Some(SettingsField::Select {
+            options, selected, ..
+        }) = self.fields.get_mut(self.selected_field)
         {
             *selected = (*selected + 1) % options.len();
         }
@@ -418,8 +418,7 @@ impl SettingsState {
 
     /// 对 Toggle 字段翻转值
     pub fn toggle_bool(&mut self) {
-        if let Some(SettingsField::Toggle { value, .. }) =
-            self.fields.get_mut(self.selected_field)
+        if let Some(SettingsField::Toggle { value, .. }) = self.fields.get_mut(self.selected_field)
         {
             *value = !*value;
         }
@@ -427,18 +426,14 @@ impl SettingsState {
 
     /// 对 Text 字段追加一个字符
     pub fn text_push(&mut self, ch: char) {
-        if let Some(SettingsField::Text { value, .. }) =
-            self.fields.get_mut(self.selected_field)
-        {
+        if let Some(SettingsField::Text { value, .. }) = self.fields.get_mut(self.selected_field) {
             value.push(ch);
         }
     }
 
     /// 对 Text 字段删除末尾字符
     pub fn text_pop(&mut self) {
-        if let Some(SettingsField::Text { value, .. }) =
-            self.fields.get_mut(self.selected_field)
-        {
+        if let Some(SettingsField::Text { value, .. }) = self.fields.get_mut(self.selected_field) {
             value.pop();
         }
     }
@@ -450,10 +445,7 @@ impl SettingsState {
 }
 
 /// 处理设置页面的按键事件
-pub fn handle_settings_key(
-    state: &mut SettingsState,
-    key: KeyEvent,
-) -> SettingsAction {
+pub fn handle_settings_key(state: &mut SettingsState, key: KeyEvent) -> SettingsAction {
     // Ctrl+S: 保存并退出
     if key.modifiers.contains(KeyModifiers::CONTROL) && key.code == KeyCode::Char('s') {
         state.apply_field_to_draft();
@@ -551,11 +543,7 @@ pub fn render_settings(frame: &mut Frame, area: Rect, state: &SettingsState) {
         .split(area);
 
     // ── Tab 栏 ──
-    let tab_titles: Vec<Line> = state
-        .tabs
-        .iter()
-        .map(|t| Line::from(t.as_str()))
-        .collect();
+    let tab_titles: Vec<Line> = state.tabs.iter().map(|t| Line::from(t.as_str())).collect();
     let tabs_widget = Tabs::new(tab_titles)
         .select(state.active_tab)
         .style(Style::default().fg(Color::White))
@@ -577,7 +565,11 @@ pub fn render_settings(frame: &mut Frame, area: Rect, state: &SettingsState) {
             let is_editing = is_selected && state.editing;
 
             let line = match field {
-                SettingsField::Text { label, value, masked } => {
+                SettingsField::Text {
+                    label,
+                    value,
+                    masked,
+                } => {
                     let display_value = if *masked && !is_editing {
                         if value.is_empty() {
                             String::new()
@@ -590,7 +582,11 @@ pub fn render_settings(frame: &mut Frame, area: Rect, state: &SettingsState) {
                     let cursor = if is_editing { "_" } else { "" };
                     format!("  {:<20} [{}{}]", label, display_value, cursor)
                 }
-                SettingsField::Select { label, options, selected } => {
+                SettingsField::Select {
+                    label,
+                    options,
+                    selected,
+                } => {
                     let val = options.get(*selected).map(|s| s.as_str()).unwrap_or("");
                     let marker = if is_editing { " ^" } else { " v" };
                     format!("  {:<20} [{}{}]", label, val, marker)
@@ -712,7 +708,12 @@ mod tests {
         if let SettingsField::Select { selected, .. } = &state.fields[1] {
             let initial = *selected;
             state.toggle_select();
-            if let SettingsField::Select { selected: new, options, .. } = &state.fields[1] {
+            if let SettingsField::Select {
+                selected: new,
+                options,
+                ..
+            } = &state.fields[1]
+            {
                 assert_eq!(*new, (initial + 1) % options.len());
             }
         }
@@ -773,5 +774,4 @@ mod tests {
             assert!(!*value);
         }
     }
-
 }

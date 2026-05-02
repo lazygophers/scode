@@ -277,10 +277,7 @@ pub fn render_hr(width: usize) -> RenderedLine {
         fg: Some(COLOR_HR),
         ..TextStyle::default()
     };
-    RenderedLine::from_spans(vec![StyledSpan::styled(
-        "─".repeat(width),
-        style,
-    )])
+    RenderedLine::from_spans(vec![StyledSpan::styled("─".repeat(width), style)])
 }
 
 #[cfg(test)]
@@ -339,10 +336,7 @@ mod tests {
         let spans = render_inline("***bold and italic***");
         assert!(!spans.is_empty());
         // 嵌套样式: bold + italic 同时为 true
-        let nested_span = spans
-            .iter()
-            .find(|s| s.text.contains("bold"))
-            .unwrap();
+        let nested_span = spans.iter().find(|s| s.text.contains("bold")).unwrap();
         assert!(nested_span.style.bold);
         assert!(nested_span.style.italic);
     }

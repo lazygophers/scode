@@ -23,7 +23,9 @@ pub fn rgb_to_ansi256(r: u8, g: u8, b: u8) -> u8 {
     let cb = nearest_cube_index(b);
     let cube_color = 16 + 36 * cr + 6 * cg + cb;
     let cube_dist = color_distance(
-        r, g, b,
+        r,
+        g,
+        b,
         CUBE_STEPS[cr as usize],
         CUBE_STEPS[cg as usize],
         CUBE_STEPS[cb as usize],
@@ -105,12 +107,17 @@ mod tests {
         // 中灰色 (128,128,128) 应该映射到灰度区
         let code = rgb_to_ansi256(128, 128, 128);
         // 灰度范围是 232-255
-        assert!(code >= 232 && code <= 255);
+        assert!(code >= 232);
     }
 
     #[test]
     fn test_syntect_color_conversion() {
-        let color = Color { r: 255, g: 0, b: 0, a: 255 };
+        let color = Color {
+            r: 255,
+            g: 0,
+            b: 0,
+            a: 255,
+        };
         let code = syntect_color_to_ansi256(color);
         // 应该与直接调用 rgb_to_ansi256 相同
         assert_eq!(code, rgb_to_ansi256(255, 0, 0));
@@ -121,6 +128,6 @@ mod tests {
         // 接近灰色的颜色应该优先选择灰度而非立方体
         // (130, 130, 130) 非常接近灰度 128
         let code = rgb_to_ansi256(130, 130, 130);
-        assert!(code >= 232 && code <= 255);
+        assert!(code >= 232);
     }
 }

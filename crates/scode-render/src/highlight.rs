@@ -19,10 +19,7 @@ pub struct SyntectHighlighter<'a> {
 impl<'a> SyntectHighlighter<'a> {
     /// 创建高亮器
     pub fn new(syntax_set: &'a SyntaxSet, theme: &'a Theme) -> Self {
-        Self {
-            syntax_set,
-            theme,
-        }
+        Self { syntax_set, theme }
     }
 
     /// 对代码块内容执行语法高亮
@@ -38,7 +35,10 @@ impl<'a> SyntectHighlighter<'a> {
             self.syntax_set
                 .find_syntax_by_token(language)
                 .unwrap_or_else(|| {
-                    trace!("Unknown language '{}', falling back to plain text", language);
+                    trace!(
+                        "Unknown language '{}', falling back to plain text",
+                        language
+                    );
                     self.syntax_set.find_syntax_plain_text()
                 })
         };
@@ -54,22 +54,20 @@ impl<'a> SyntectHighlighter<'a> {
 
         for line in code.lines() {
             let spans = match highlighter.highlight_line(line, self.syntax_set) {
-                Ok(highlighted) => {
-                    highlighted
-                        .into_iter()
-                        .map(|(style, text)| StyledSpan {
-                            text: text.to_string(),
-                            style: scode_plugin::types::TextStyle {
-                                fg: Some(syntect_color_to_ansi256(style.foreground)),
-                                bg: None,
-                                bold: false,
-                                italic: false,
-                                underline: false,
-                                strikethrough: false,
-                            },
-                        })
-                        .collect()
-                }
+                Ok(highlighted) => highlighted
+                    .into_iter()
+                    .map(|(style, text)| StyledSpan {
+                        text: text.to_string(),
+                        style: scode_plugin::types::TextStyle {
+                            fg: Some(syntect_color_to_ansi256(style.foreground)),
+                            bg: None,
+                            bold: false,
+                            italic: false,
+                            underline: false,
+                            strikethrough: false,
+                        },
+                    })
+                    .collect(),
                 Err(_) => {
                     // 高亮失败，回退到纯文本
                     vec![StyledSpan {

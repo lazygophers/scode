@@ -219,11 +219,7 @@ impl<'a> Widget for StatusBarWidget<'a> {
         let left_line = Line::from(left_spans);
         let right_line = Line::from(right_spans);
 
-        let _left_width: u16 = left_line
-            .spans
-            .iter()
-            .map(|s| s.content.len() as u16)
-            .sum();
+        let _left_width: u16 = left_line.spans.iter().map(|s| s.content.len() as u16).sum();
         let right_width: u16 = right_line
             .spans
             .iter()

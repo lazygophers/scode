@@ -12,6 +12,6 @@ pub use types::{CommandContext, CommandDef, CommandHandler, CommandResult};
 
 #[cfg(doctest)]
 mod doctest_tests {
-    use crate::CommandRegistry;
     use crate::register_builtin_commands;
+    use crate::CommandRegistry;
 }

@@ -66,7 +66,9 @@ mod tests {
             CommandResult::Messages(lines) => {
                 // 默认配置有两个插件
                 let joined = lines.join("\n");
-                assert!(joined.contains("provider-anthropic") || joined.contains("renderer-markdown"));
+                assert!(
+                    joined.contains("provider-anthropic") || joined.contains("renderer-markdown")
+                );
             }
             other => panic!("expected Messages, got {:?}", other),
         }

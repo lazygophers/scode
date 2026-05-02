@@ -8,8 +8,8 @@ use clap::Parser;
 use tracing::info;
 
 use cli::Cli;
-use startup::bootstrap;
 use scode_tui::terminal::{restore_terminal, setup_terminal};
+use startup::bootstrap;
 
 #[tokio::main]
 async fn main() {
@@ -22,7 +22,9 @@ async fn main() {
     // ── 注册信号处理
     let cancel_token = state.cancel_token.clone();
     let signal_handler = tokio::spawn(async move {
-        tokio::signal::ctrl_c().await.expect("failed to install CTRL+C handler");
+        tokio::signal::ctrl_c()
+            .await
+            .expect("failed to install CTRL+C handler");
         info!("Received CTRL+C, shutting down");
         cancel_token.cancel();
     });

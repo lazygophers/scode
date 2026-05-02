@@ -3,18 +3,18 @@
 use std::sync::Arc;
 use tracing::warn;
 
+use scode_agent_md::AgentMdLoader;
+use scode_cmd::register_builtin_commands;
+use scode_cmd::CommandRegistry;
 use scode_config::{ConfigLoader, ScodeConfig};
 use scode_core::bus::MessageBus;
 use scode_core::logging::init_logging;
-use scode_plugin::context::ContextAssembler;
-use scode_plugin::types::Conversation;
 use scode_i18n::I18n;
 use scode_llm::context::SlidingWindowStrategy;
-use scode_agent_md::AgentMdLoader;
+use scode_plugin::context::ContextAssembler;
 use scode_plugin::registry::PluginRegistry;
+use scode_plugin::types::Conversation;
 use scode_provider_anthropic::register_anthropic;
-use scode_cmd::CommandRegistry;
-use scode_cmd::register_builtin_commands;
 use scode_tui::app::App;
 use scode_tui::message_flow::MessageFlowState;
 use tokio_util::sync::CancellationToken;
@@ -96,18 +96,20 @@ pub fn bootstrap(cli: &Cli) -> RuntimeState {
     }
 
     // ── 步骤 9: 加载 agent.md
-    let agent_md_content: Option<String> = match AgentMdLoader::load(&std::env::current_dir().unwrap_or_default()) {
-        Ok(Some(agent_md)) => Some(agent_md.content),
-        Ok(None) => None,
-        Err(e) => {
-            warn!("Failed to load agent.md: {e}");
-            None
-        }
-    };
+    let agent_md_content: Option<String> =
+        match AgentMdLoader::load(&std::env::current_dir().unwrap_or_default()) {
+            Ok(Some(agent_md)) => Some(agent_md.content),
+            Ok(None) => None,
+            Err(e) => {
+                warn!("Failed to load agent.md: {e}");
+                None
+            }
+        };
 
     // ── 步骤 10: 创建 ContextAssembler
     let mut context_assembler = ContextAssembler::new();
-    context_assembler = context_assembler.with_base_prompt("You are scode, a TUI AI programming assistant.".to_string());
+    context_assembler = context_assembler
+        .with_base_prompt("You are scode, a TUI AI programming assistant.".to_string());
     if let Some(content) = agent_md_content {
         context_assembler = context_assembler.with_agent_md(content);
     }

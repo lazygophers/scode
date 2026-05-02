@@ -245,8 +245,9 @@ app:
 
     #[test]
     fn test_global_init_and_get() {
-        let result = I18n::init("zh-CN");
-        assert!(result.is_ok());
+        // 初始化或切换到中文 locale
+        let _ = I18n::init("zh-CN");
+        let _ = I18n::set_locale("zh-CN");
 
         assert_eq!(I18n::get("app.name"), "scode");
         assert_eq!(I18n::get("tui.status_bar.model"), "模型");

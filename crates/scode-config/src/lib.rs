@@ -2,9 +2,9 @@
 //!
 //! 提供配置数据模型、YAML 序列化/反序列化、环境变量替换和分层加载能力。
 
+use scode_core::{Result, ScodeError};
 use std::fs;
 use std::path::Path;
-use scode_core::{Result, ScodeError};
 
 pub mod env;
 pub mod loader;

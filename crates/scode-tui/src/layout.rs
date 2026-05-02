@@ -1,9 +1,9 @@
 // crates/scode-tui/src/layout.rs
 
 use ratatui::{
-    Frame,
     layout::{Constraint, Layout},
     widgets::{Block, Borders, Paragraph},
+    Frame,
 };
 
 use crate::app::{App, AppMode};
@@ -83,12 +83,7 @@ pub fn ui(frame: &mut Frame, app: &App) {
 ///
 /// 显示空的带边框区域。后续 spec 替换为消息列表组件。
 fn render_message_area(_app: &App) -> Paragraph<'static> {
-    Paragraph::new("")
-        .block(
-            Block::default()
-                .borders(Borders::NONE)
-                .title(" Messages "),
-        )
+    Paragraph::new("").block(Block::default().borders(Borders::NONE).title(" Messages "))
 }
 
 /// 渲染输入区

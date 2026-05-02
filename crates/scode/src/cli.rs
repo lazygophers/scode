@@ -1,8 +1,8 @@
 // crates/scode/src/cli.rs
 
 use clap::Parser;
-use std::path::PathBuf;
 use scode_config::ConfigOverrides;
+use std::path::PathBuf;
 
 /// scode — TUI AI 编程助手
 #[derive(Parser, Debug)]

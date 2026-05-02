@@ -2,26 +2,26 @@
 //!
 //! 提供 8 个默认命令的 handler 实现和一次性注册函数。
 
-pub mod help;
-pub mod exit;
 pub mod clear;
-pub mod model;
 pub mod config;
+pub mod exit;
+pub mod help;
+pub mod lang;
+pub mod model;
 pub mod plugins;
 pub mod version;
-pub mod lang;
 
 use crate::registry::CommandRegistry;
 use crate::types::CommandDef;
 
-use self::help::HelpCommand;
-use self::exit::ExitCommand;
 use self::clear::ClearCommand;
-use self::model::ModelCommand;
 use self::config::ConfigCommand;
+use self::exit::ExitCommand;
+use self::help::HelpCommand;
+use self::lang::LangCommand;
+use self::model::ModelCommand;
 use self::plugins::PluginsCommand;
 use self::version::VersionCommand;
-use self::lang::LangCommand;
 
 /// 注册全部 8 个内置命令到 registry
 ///
@@ -122,7 +122,9 @@ mod tests {
         let mut registry = CommandRegistry::new();
         register_builtin_commands(&mut registry);
 
-        let names = ["help", "exit", "clear", "model", "config", "plugins", "version", "lang"];
+        let names = [
+            "help", "exit", "clear", "model", "config", "plugins", "version", "lang",
+        ];
         for name in &names {
             assert!(
                 registry.get(name).is_some(),

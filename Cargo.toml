@@ -12,6 +12,7 @@ members = [
     "crates/scode-tui",
     "crates/scode-cmd",
     "crates/scode-agent-md",
+    "crates/scode-tests",
 ]
 
 [workspace.package]
@@ -32,6 +33,7 @@ scode-render = { path = "crates/scode-render" }
 scode-tui = { path = "crates/scode-tui" }
 scode-cmd = { path = "crates/scode-cmd" }
 scode-agent-md = { path = "crates/scode-agent-md" }
+scode-tests = { path = "crates/scode-tests" }
 
 # Async runtime
 tokio = { version = "1.42", features = ["full"] }
@@ -91,6 +93,12 @@ directories = "5.0"
 
 # Graph algorithms (for plugin dependency resolution)
 petgraph = "0.7"
+
+# Testing
+wiremock = "0.6"
+assert_cmd = "2"
+predicates = "3"
+tempfile = "3"
 
 [profile.release]
 lto = true

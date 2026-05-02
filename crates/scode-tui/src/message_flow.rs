@@ -208,11 +208,7 @@ impl MessageFlowState {
 
     /// 计算所有消息（含正在流式输出的消息）的总行数
     pub fn total_lines(&self) -> usize {
-        let completed: usize = self
-            .rendered_messages
-            .iter()
-            .map(|m| m.total_lines())
-            .sum();
+        let completed: usize = self.rendered_messages.iter().map(|m| m.total_lines()).sum();
 
         if self.is_streaming && !self.streaming_lines.is_empty() {
             // 流式消息也有气泡边框: 顶 + 内容 + 底 + 间距
@@ -261,7 +257,10 @@ fn bubble_top(role: &Role, width: usize) -> Line<'static> {
     };
     let fill = "─".repeat(fill_len);
     let text = format!("{}{}{}", prefix, fill, suffix);
-    Line::from(ratatui::text::Span::styled(text, Style::default().fg(color)))
+    Line::from(ratatui::text::Span::styled(
+        text,
+        Style::default().fg(color),
+    ))
 }
 
 /// 生成气泡底边框行
@@ -272,7 +271,10 @@ fn bubble_bottom(role: &Role, width: usize) -> Line<'static> {
     // "╰" + "─" * width + "╯"
     let fill = "─".repeat(width);
     let text = format!("╰{}╯", fill);
-    Line::from(ratatui::text::Span::styled(text, Style::default().fg(color)))
+    Line::from(ratatui::text::Span::styled(
+        text,
+        Style::default().fg(color),
+    ))
 }
 
 /// 生成气泡内容行（带左右边框）
@@ -615,10 +617,7 @@ mod tests {
         let mut state = MessageFlowState::new();
         let renderer = make_renderer();
 
-        state.add_message(
-            &Message::text(Role::User, "Line1\nLine2"),
-            &renderer,
-        );
+        state.add_message(&Message::text(Role::User, "Line1\nLine2"), &renderer);
 
         // 消息有 2 行内容（由 MarkdownRenderer 渲染）
         // total_lines = 顶边框 1 + 内容 N + 底边框 1 + 间距 1

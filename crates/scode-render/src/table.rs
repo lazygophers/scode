@@ -152,10 +152,7 @@ impl TableData {
 
         for (i, &w) in widths.iter().enumerate() {
             // +2 for padding spaces around cell content
-            spans.push(StyledSpan::styled(
-                "─".repeat(w + 2),
-                border_style.clone(),
-            ));
+            spans.push(StyledSpan::styled("─".repeat(w + 2), border_style.clone()));
             if i < widths.len() - 1 {
                 spans.push(StyledSpan::styled("┼".to_string(), border_style.clone()));
             }
@@ -169,11 +166,7 @@ impl TableData {
     /// 渲染单行数据
     ///
     /// 格式: `│ cell1 │ cell2 │`
-    fn render_row(
-        &self,
-        cells: &[Vec<StyledSpan>],
-        widths: &[usize],
-    ) -> RenderedLine {
+    fn render_row(&self, cells: &[Vec<StyledSpan>], widths: &[usize]) -> RenderedLine {
         let border_style = TextStyle {
             fg: Some(COLOR_TABLE_BORDER),
             ..TextStyle::default()
@@ -188,11 +181,7 @@ impl TableData {
                 .copied()
                 .unwrap_or(ColumnAlignment::None);
 
-            let cell = if i < cells.len() {
-                &cells[i]
-            } else {
-                &vec![]
-            };
+            let cell = if i < cells.len() { &cells[i] } else { &vec![] };
 
             // 左空格
             spans.push(StyledSpan::plain(" ".to_string()));
@@ -225,14 +214,8 @@ mod tests {
             vec![StyledSpan::plain("Value")],
         ];
         table.rows = vec![
-            vec![
-                vec![StyledSpan::plain("a")],
-                vec![StyledSpan::plain("1")],
-            ],
-            vec![
-                vec![StyledSpan::plain("bb")],
-                vec![StyledSpan::plain("22")],
-            ],
+            vec![vec![StyledSpan::plain("a")], vec![StyledSpan::plain("1")]],
+            vec![vec![StyledSpan::plain("bb")], vec![StyledSpan::plain("22")]],
         ];
 
         let lines = table.render();
@@ -282,10 +265,7 @@ mod tests {
     #[test]
     fn test_table_with_missing_cells() {
         let mut table = TableData::new(vec![ColumnAlignment::Left, ColumnAlignment::Left]);
-        table.header = vec![
-            vec![StyledSpan::plain("A")],
-            vec![StyledSpan::plain("B")],
-        ];
+        table.header = vec![vec![StyledSpan::plain("A")], vec![StyledSpan::plain("B")]];
         // 数据行只有一个单元格
         table.rows = vec![vec![vec![StyledSpan::plain("only-a")]]];
 

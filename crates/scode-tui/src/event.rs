@@ -4,8 +4,8 @@ use std::io::Stdout;
 
 use crossterm::event::{Event, EventStream, KeyCode, KeyEvent, KeyModifiers};
 use futures::StreamExt;
-use ratatui::Terminal;
 use ratatui::backend::CrosstermBackend;
+use ratatui::Terminal;
 use tracing::{debug, trace};
 
 use scode_core::Result;
@@ -35,13 +35,13 @@ pub async fn run_app(
 
     loop {
         // 绘制 UI
-        terminal.draw(|frame| ui(frame, app)).map_err(|e| {
-            ScodeError::IoError {
+        terminal
+            .draw(|frame| ui(frame, app))
+            .map_err(|e| ScodeError::IoError {
                 message: "failed to draw terminal frame".to_string(),
                 path: None,
                 source: Some(e),
-            }
-        })?;
+            })?;
 
         // 等待下一个事件
         let event = event_stream.next().await;
@@ -133,8 +133,11 @@ fn handle_key(app: &mut App, key: KeyEvent) {
                             }
                             Err(e) => {
                                 if let Some(ref mut s) = app.settings_state {
-                                    s.status_message =
-                                        Some(format!("{}: {}", t!("settings.error.save_failed"), e));
+                                    s.status_message = Some(format!(
+                                        "{}: {}",
+                                        t!("settings.error.save_failed"),
+                                        e
+                                    ));
                                 }
                             }
                         }
@@ -179,7 +182,10 @@ mod tests {
         let mut app = App::new();
         assert!(app.running);
 
-        handle_key(&mut app, key_event(KeyCode::Char('c'), KeyModifiers::CONTROL));
+        handle_key(
+            &mut app,
+            key_event(KeyCode::Char('c'), KeyModifiers::CONTROL),
+        );
         assert!(!app.running);
     }
 
@@ -227,7 +233,10 @@ mod tests {
         let mut app = App::new();
         app.switch_mode(AppMode::Help);
 
-        handle_key(&mut app, key_event(KeyCode::Char('c'), KeyModifiers::CONTROL));
+        handle_key(
+            &mut app,
+            key_event(KeyCode::Char('c'), KeyModifiers::CONTROL),
+        );
         assert!(!app.running);
     }
 
@@ -255,7 +264,10 @@ mod tests {
         let config = scode_config::ScodeConfig::default();
         app.enter_settings(&config);
 
-        handle_key(&mut app, key_event(KeyCode::Char('c'), KeyModifiers::CONTROL));
+        handle_key(
+            &mut app,
+            key_event(KeyCode::Char('c'), KeyModifiers::CONTROL),
+        );
         assert!(!app.running);
     }
 

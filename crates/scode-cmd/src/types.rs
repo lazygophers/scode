@@ -1,8 +1,8 @@
 // crates/scode-cmd/src/types.rs
 
 use scode_config::ScodeConfig;
-use scode_core::Result;
 use scode_core::bus::MessageBus;
+use scode_core::Result;
 use scode_tui::AppMode;
 
 // ──────────────────────────────────────────

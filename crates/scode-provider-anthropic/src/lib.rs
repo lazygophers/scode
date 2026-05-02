@@ -7,12 +7,12 @@
 //! - 完整的 Plugin + LlmProvider trait 实现
 
 pub mod client;
+pub mod provider;
 pub mod sse;
 pub mod tool_convert;
 pub mod types;
-pub mod provider;
 
 pub use client::AnthropicClient;
+pub use provider::{create_anthropic_provider, register_anthropic, AnthropicProvider};
 pub use sse::SseParser;
 pub use tool_convert::AnthropicToolConverter;
-pub use provider::{AnthropicProvider, create_anthropic_provider, register_anthropic};

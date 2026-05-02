@@ -3,12 +3,11 @@
 use std::io::{self, Stdout};
 
 use crossterm::{
-    execute,
+    cursor, execute,
     terminal::{self, EnterAlternateScreen, LeaveAlternateScreen},
-    cursor,
 };
-use ratatui::Terminal;
 use ratatui::backend::CrosstermBackend;
+use ratatui::Terminal;
 
 use scode_core::Result;
 use scode_core::ScodeError;

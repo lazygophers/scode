@@ -653,7 +653,10 @@ mod tests {
         // 提交应重置历史浏览并清空 draft
         state.submit();
         assert_eq!(state.history_index, None);
-        assert!(state.draft.is_empty(), "draft should be cleared after submit");
+        assert!(
+            state.draft.is_empty(),
+            "draft should be cleared after submit"
+        );
     }
 
     // ── 历史浏览测试 ──

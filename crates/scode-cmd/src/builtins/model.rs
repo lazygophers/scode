@@ -1,7 +1,7 @@
 //! /model 命令：查看或切换当前模型
 
-use scode_core::Result;
 use scode_core::bus::BusEvent;
+use scode_core::Result;
 
 use crate::types::{CommandContext, CommandHandler, CommandResult};
 
