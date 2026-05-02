@@ -35,6 +35,8 @@ scode-agent-md = { path = "crates/scode-agent-md" }
 
 # Async runtime
 tokio = { version = "1.42", features = ["full"] }
+rand = "0.9.1"
+tokio-util = "0.7.15"
 futures-core = "0.3.31"
 async-trait = "0.1"
 

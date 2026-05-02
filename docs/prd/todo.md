@@ -103,11 +103,11 @@
   - [ ] 定义 TokenCounter trait
   - [ ] 实现 EstimateCounter（chars/4 启发式）
   - [ ] 验收: `cargo test -p scode-llm` 通过
-- [ ] #14 重试机制 — [spec](specs/14-重试机制.md) | 依赖: #01, #02, #03, #08
-  - [ ] 实现 RetryPolicy（指数退避 + jitter）
-  - [ ] 实现 RetryExecutor（async + cancellation）
-  - [ ] 实现 is_retryable 错误判断
-  - [ ] 验收: `cargo test -p scode-llm` 通过
+- [x] #14 重试机制 — [spec](specs/14-重试机制.md) | 依赖: #01, #02, #03, #08
+  - [x] 实现 RetryPolicy（指数退避 + jitter）
+  - [x] 实现 RetryExecutor（async + cancellation）
+  - [x] 实现 is_retryable 错误判断
+  - [x] 验收: `cargo test -p scode-llm` 通过
 
 ### B8 — 上下文 & 滑动窗口（可并行）
 
