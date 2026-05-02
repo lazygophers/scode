@@ -6,7 +6,7 @@ use ratatui::{
     widgets::{Block, Borders, Paragraph},
 };
 
-use crate::app::App;
+use crate::app::{App, AppMode};
 use crate::input::InputWidget;
 use crate::status_bar::StatusBarWidget;
 
@@ -33,27 +33,46 @@ const INPUT_AREA_HEIGHT: u16 = 3;
 ///
 /// 各区域使用占位 Block/Paragraph，由后续 spec 替换为具体 Widget。
 pub fn ui(frame: &mut Frame, app: &App) {
-    let area = frame.area();
+    match app.mode {
+        AppMode::Normal => {
+            let area = frame.area();
 
-    // 三区域垂直布局
-    let chunks = Layout::vertical([
-        Constraint::Length(STATUS_BAR_HEIGHT),
-        Constraint::Min(0),
-        Constraint::Length(INPUT_AREA_HEIGHT),
-    ])
-    .split(area);
+            // 三区域垂直布局
+            let chunks = Layout::vertical([
+                Constraint::Length(STATUS_BAR_HEIGHT),
+                Constraint::Min(0),
+                Constraint::Length(INPUT_AREA_HEIGHT),
+            ])
+            .split(area);
 
-    // ── 状态栏 ──
-    let status_bar = StatusBarWidget::new(&app.status_bar);
-    frame.render_widget(status_bar, chunks[0]);
+            // ── 状态栏 ──
+            let status_bar = StatusBarWidget::new(&app.status_bar);
+            frame.render_widget(status_bar, chunks[0]);
 
-    // ── 消息流区域 ──
-    let message_area = render_message_area(app);
-    frame.render_widget(message_area, chunks[1]);
+            // ── 消息流区域 ──
+            let message_area = render_message_area(app);
+            frame.render_widget(message_area, chunks[1]);
 
-    // ── 输入区 ──
-    let input_area = render_input_area(app);
-    frame.render_widget(input_area, chunks[2]);
+            // ── 输入区 ──
+            let input_area = render_input_area(app);
+            frame.render_widget(input_area, chunks[2]);
+        }
+        AppMode::Settings => {
+            // 设置页面占满整个终端区域
+            if let Some(ref state) = app.settings_state {
+                crate::settings::render_settings(frame, frame.area(), state);
+            }
+        }
+        AppMode::Help => {
+            // 帮助页面（占位，由后续 spec 完善）
+            let area = frame.area();
+            frame.render_widget(
+                Paragraph::new("Help (待实现)")
+                    .block(Block::default().borders(Borders::ALL).title(" Help ")),
+                area,
+            );
+        }
+    }
 }
 
 // ──────────────────────────────────────────

@@ -10,9 +10,11 @@ use tracing::{debug, trace};
 
 use scode_core::Result;
 use scode_core::ScodeError;
+use scode_i18n::t;
 
 use crate::app::{App, AppMode};
 use crate::layout::ui;
+use crate::settings::{handle_settings_key, SettingsAction};
 
 // ──────────────────────────────────────────
 // 事件循环
@@ -114,7 +116,36 @@ fn handle_key(app: &mut App, key: KeyEvent) {
                 // 其他按键由后续 spec 处理（输入编辑等）
             }
         },
-        AppMode::Help | AppMode::Settings => match key.code {
+        AppMode::Settings => {
+            if let Some(ref mut state) = app.settings_state {
+                match handle_settings_key(state, key) {
+                    SettingsAction::Continue => {}
+                    SettingsAction::SaveAndExit => {
+                        use scode_config::save_to_file;
+                        let config = state.draft_config.clone();
+                        let config_path = dirs::home_dir()
+                            .unwrap_or_default()
+                            .join(".scode")
+                            .join("config.yaml");
+                        match save_to_file(&config, &config_path) {
+                            Ok(()) => {
+                                app.exit_settings();
+                            }
+                            Err(e) => {
+                                if let Some(ref mut s) = app.settings_state {
+                                    s.status_message =
+                                        Some(format!("{}: {}", t!("settings.error.save_failed"), e));
+                                }
+                            }
+                        }
+                    }
+                    SettingsAction::CancelAndExit => {
+                        app.exit_settings();
+                    }
+                }
+            }
+        }
+        AppMode::Help => match key.code {
             KeyCode::Esc => {
                 debug!("Esc pressed, returning to Normal mode");
                 app.switch_mode(AppMode::Normal);
@@ -204,17 +235,25 @@ mod tests {
 
     #[test]
     fn test_esc_returns_to_normal_from_settings() {
+        let _ = scode_i18n::I18n::init("zh-CN");
         let mut app = App::new();
-        app.switch_mode(AppMode::Settings);
+        let config = scode_config::ScodeConfig::default();
+        app.enter_settings(&config);
+
+        assert_eq!(app.mode, AppMode::Settings);
+        assert!(app.settings_state.is_some());
 
         handle_key(&mut app, key_event(KeyCode::Esc, KeyModifiers::NONE));
         assert_eq!(app.mode, AppMode::Normal);
+        assert!(app.settings_state.is_none());
     }
 
     #[test]
     fn test_ctrl_c_quits_in_settings_mode() {
+        let _ = scode_i18n::I18n::init("zh-CN");
         let mut app = App::new();
-        app.switch_mode(AppMode::Settings);
+        let config = scode_config::ScodeConfig::default();
+        app.enter_settings(&config);
 
         handle_key(&mut app, key_event(KeyCode::Char('c'), KeyModifiers::CONTROL));
         assert!(!app.running);

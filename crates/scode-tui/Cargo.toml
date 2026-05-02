@@ -10,6 +10,8 @@ description = "TUI interface components"
 scode-core.workspace = true
 scode-render.workspace = true
 scode-plugin.workspace = true
+scode-config.workspace = true
+scode-i18n.workspace = true
 futures.workspace = true
 
 chrono.workspace = true
@@ -19,3 +21,4 @@ anyhow.workspace = true
 tokio.workspace = true
 tracing.workspace = true
 unicode-width.workspace = true
+dirs = "5"

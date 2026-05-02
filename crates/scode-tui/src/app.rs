@@ -1,7 +1,9 @@
 // crates/scode-tui/src/app.rs
 
 use crate::input::InputState;
+use crate::settings::SettingsState;
 use crate::status_bar::StatusBarState;
+use scode_config::ScodeConfig;
 
 // ──────────────────────────────────────────
 // 应用模式
@@ -44,6 +46,8 @@ pub struct App {
     pub status_bar: StatusBarState,
     /// 输入区状态
     pub input: InputState,
+    /// 设置页面状态，仅在 AppMode::Settings 时 Some
+    pub settings_state: Option<SettingsState>,
 }
 
 impl App {
@@ -54,7 +58,20 @@ impl App {
             running: true,
             status_bar: StatusBarState::new(),
             input: InputState::new(),
+            settings_state: None,
         }
+    }
+
+    /// 进入设置页面，从给定 config 创建 SettingsState
+    pub fn enter_settings(&mut self, config: &ScodeConfig) {
+        self.settings_state = Some(SettingsState::new(config));
+        self.mode = AppMode::Settings;
+    }
+
+    /// 退出设置页面
+    pub fn exit_settings(&mut self) {
+        self.settings_state = None;
+        self.mode = AppMode::Normal;
     }
 
     /// 请求退出应用
