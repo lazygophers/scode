@@ -17,7 +17,7 @@
 
 ## 当前焦点
 
-**下一个可执行任务**: #09 ToolUse 协议 | 依赖: #01, #02, #07
+**下一个可执行任务**: #10 消息模型 | 依赖: #01, #02, #06, #08, #09
 **阻塞项**: 无
 
 ---
@@ -86,20 +86,20 @@
   - [x] 实现 MessageBus（tokio broadcast）
   - [x] 实现 BusReceiver（lagged 恢复）
   - [x] 验收: `cargo test -p scode-core` 通过
-^- [ ] #09 ToolUse 协议 — [spec](specs/09-ToolUse协议.md) | 依赖: #01, #02, #07
-  - [ ] 定义 ParamType / ToolParameter / RichToolDefinition / RichToolResult
-  - [ ] 实现 to_json_schema / from_json_schema
-  - [ ] 实现 validate_args 参数验证
-  - [ ] 验收: `cargo test -p scode-plugin` 通过
+^- [x] #09 ToolUse 协议 — [spec](specs/09-ToolUse协议.md) | 依赖: #01, #02, #07
+  - [x] 定义 ParamType / ToolParameter / RichToolDefinition / RichToolResult
+  - [x] 实现 to_json_schema / from_json_schema
+  - [x] 实现 validate_args 参数验证
+  - [x] 验收: `cargo test -p scode-plugin` 通过
 
 ### B7 — 消息模型 & Token & 重试（可并行）
 
-- [B] #10 消息模型 — [spec](specs/10-消息模型.md) | 依赖: #01, #02, #06, #08, #09
+- [ ] #10 消息模型 — [spec](specs/10-消息模型.md) | 依赖: #01, #02, #06, #08, #09
   - [ ] 扩展 Message（添加 id/timestamp/metadata）
   - [ ] 实现便捷构造方法（user/assistant/system/tool_result）
   - [ ] 实现 Conversation struct
   - [ ] 验收: `cargo test -p scode-core` 通过
-- [B] #12 token 计数 — [spec](specs/12-token计数.md) | 依赖: #01, #02, #06, #08, #09
+- [ ] #12 token 计数 — [spec](specs/12-token计数.md) | 依赖: #01, #02, #06, #08, #09
   - [ ] 定义 TokenCounter trait
   - [ ] 实现 EstimateCounter（chars/4 启发式）
   - [ ] 验收: `cargo test -p scode-llm` 通过
@@ -236,10 +236,10 @@
 | 指标 | 值 |
 |------|------|
 | 总任务数 | 31 |
-| 已完成 `[x]` | 7 |
+| 已完成 `[x]` | 8 |
 | 进行中 `[~]` | 0 |
-| 待开发 `[ ]` | 1 |
-| 阻塞中 `[B]` | 24 |
-| 完成率 | 19% |
+| 待开发 `[ ]` | 2 |
+| 阻塞中 `[B]` | 22 |
+| 完成率 | 26% |
 | 启动日期 | 2026-05-02 |
 | 预计完成 | — |

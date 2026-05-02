@@ -5,8 +5,10 @@
 //! - [`types`] - 插件元数据、消息、流式事件、工具、渲染等类型
 //! - [`traits`] - Plugin、LlmProvider、ToolProvider、Renderer trait
 //! - [`registry`] - 插件注册表与生命周期管理
+//! - [`tool_schema`] - ToolUse 统一协议（结构化工具参数 schema）
 
 pub mod registry;
+pub mod tool_schema;
 pub mod traits;
 pub mod types;
 
@@ -22,6 +24,11 @@ pub use types::{ChatOptions, StreamEvent};
 
 // Tool types
 pub use types::{ToolDefinition, ToolResult};
+
+// Tool schema types
+pub use tool_schema::{
+    validate_args, ParamType, RichToolDefinition, RichToolResult, ToolParameter, ToolResultContent,
+};
 
 // Render types
 pub use types::{RenderedLine, StyledSpan, TextStyle};
