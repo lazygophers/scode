@@ -1,0 +1,75 @@
+[workspace]
+resolver = "2"
+members = [
+    "crates/scode",
+    "crates/scode-core",
+    "crates/scode-config",
+    "crates/scode-i18n",
+    "crates/scode-plugin",
+    "crates/scode-llm",
+    "crates/scode-provider-anthropic",
+    "crates/scode-render",
+    "crates/scode-tui",
+    "crates/scode-cmd",
+    "crates/scode-agent-md",
+]
+
+[workspace.package]
+version = "0.0.1"
+edition = "2021"
+license = "AGPL-3.0-only"
+repository = "https://github.com/Luoxin/scode"
+
+[workspace.dependencies]
+# Internal
+scode-core = { path = "crates/scode-core" }
+scode-config = { path = "crates/scode-config" }
+scode-i18n = { path = "crates/scode-i18n" }
+scode-plugin = { path = "crates/scode-plugin" }
+scode-llm = { path = "crates/scode-llm" }
+scode-provider-anthropic = { path = "crates/scode-provider-anthropic" }
+scode-render = { path = "crates/scode-render" }
+scode-tui = { path = "crates/scode-tui" }
+scode-cmd = { path = "crates/scode-cmd" }
+scode-agent-md = { path = "crates/scode-agent-md" }
+
+# Async runtime
+tokio = { version = "1.42", features = ["full"] }
+async-trait = "0.1"
+
+# Serialization
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+toml = "0.8"
+
+# Error handling
+anyhow = "1.0"
+thiserror = "2.0"
+
+# CLI
+clap = { version = "4.5", features = ["derive"] }
+
+# Logging
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter"] }
+
+# TUI
+ratatui = "0.29"
+crossterm = "0.28"
+
+# HTTP
+reqwest = { version = "0.12", features = ["json"] }
+
+# Token counting
+tiktoken-rs = "0.6"
+
+# i18n
+rust-i18n = "3.0"
+
+# Config
+directories = "5.0"
+
+[profile.release]
+lto = true
+codegen-units = 1
+strip = true

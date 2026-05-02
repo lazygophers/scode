@@ -1,0 +1,29 @@
+[package]
+name = "scode"
+version = "0.0.1"
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+description = "AI-powered TUI coding assistant"
+
+[[bin]]
+name = "scode"
+path = "src/main.rs"
+
+[dependencies]
+scode-core.workspace = true
+scode-config.workspace = true
+scode-i18n.workspace = true
+scode-plugin.workspace = true
+scode-llm.workspace = true
+scode-provider-anthropic.workspace = true
+scode-render.workspace = true
+scode-tui.workspace = true
+scode-cmd.workspace = true
+scode-agent-md.workspace = true
+
+clap.workspace = true
+tokio.workspace = true
+anyhow.workspace = true
+tracing.workspace = true
+tracing-subscriber.workspace = true

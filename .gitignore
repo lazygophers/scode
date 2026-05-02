@@ -1,3 +1,32 @@
+# Rust 编译产物
+/target/
+**/*.rs.bk
+
+# Cargo.lock 对于 workspace 需要提交
+# 但 lib crate 不需要
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+
+# macOS
+.DS_Store
+
+# 环境变量
+.env
+.env.local
+
+# 调试
+*.log
+
+# scode 数据目录（不应在源码中）
+.scode/
+
+# lazygophers
 .lazygophers/
+
+# Claude 本地配置
 .claude/
-.version

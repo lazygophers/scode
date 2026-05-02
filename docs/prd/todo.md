@@ -1,0 +1,246 @@
+# Phase 0.1 开发 TODO
+
+> 最后更新: 2026-05-02
+> 本文件管理 PRD spec 的代码实现执行情况
+> 进度详情见 [进度追踪.md](进度追踪.md)
+
+## 状态标记
+
+| 标记 | 含义 | 说明 |
+|------|------|------|
+| `[ ]` | 待开发 | 前置依赖已全部完成，可立即开发 |
+| `[B]` | 阻塞中 | 前置依赖未完成，不可开发 |
+| `[~]` | 进行中 | 正在开发 |
+| `[x]` | 已完成 | 开发完毕，测试通过 |
+
+**规则：只有前置依赖全部 `[x]` 的任务才可标记为 `[ ]`（待开发）。否则必须为 `[B]`（阻塞）。**
+
+## 当前焦点
+
+**进行中**: #01 项目脚手架
+**下一个可执行任务**: 无（当前进行中）
+**阻塞项**: 无
+
+---
+
+## TODO 列表
+
+### B1 — 项目脚手架
+
+- [~] #01 项目脚手架 — [spec](specs/01-项目脚手架.md) | 依赖: 无
+  - [ ] 创建 workspace 根 `Cargo.toml`（11 个 crate members）
+  - [ ] 创建各 crate 目录及 `Cargo.toml` + `src/lib.rs`
+  - [ ] 创建 `build.rs`（从 `.version` 读取版本号）
+  - [ ] 创建 `.gitignore`、`rustfmt.toml`、`clippy.toml`
+  - [ ] 创建 `.github/workflows/ci.yml`
+  - [ ] 下载 AGPLv3 LICENSE 文件
+  - [ ] 验收: `cargo build --workspace` 通过
+
+### B2 — 错误与日志
+
+- [B] #02 错误与日志 — [spec](specs/02-错误与日志.md) | 依赖: #01
+  - [ ] 实现 `ScodeError` 枚举（9 个变体）
+  - [ ] 实现 `type Result<T>` 别名
+  - [ ] 实现 `init_logging()` 日志初始化
+  - [ ] 验收: `cargo test -p scode-core` 通过
+
+### B3 — 配置系统
+
+- [B] #03 配置模型 — [spec](specs/03-配置模型.md) | 依赖: #01, #02
+  - [ ] 定义所有配置 struct（ScodeConfig, GeneralConfig, ProviderConfig 等）
+  - [ ] 实现 Default、from_yaml_str、to_yaml_str
+  - [ ] 验收: `cargo test -p scode-config` 通过
+- [B] #04 配置加载 — [spec](specs/04-配置加载.md) | 依赖: #01, #02, #03
+  - [ ] 实现 ConfigLoader（分层加载）
+  - [ ] 实现 expand_env_vars（`${VAR}` 和 `${VAR:-default}`）
+  - [ ] 实现 merge_yaml_values（深度合并）
+  - [ ] 实现 find_project_config（向上查找）
+  - [ ] 验收: `cargo test -p scode-config` 通过
+
+### B4 — i18n
+
+- [B] #05 i18n 框架 — [spec](specs/05-i18n框架.md) | 依赖: #01, #02, #04
+  - [ ] 实现 I18n struct + OnceLock 全局单例
+  - [ ] 实现 t! 宏（无参 + 插值）
+  - [ ] 编写 zh-CN.yaml 和 en.yaml 翻译文件
+  - [ ] 实现 YAML 嵌套展平为点分键
+  - [ ] 验收: `cargo test -p scode-i18n` 通过
+
+### B5 — 插件系统
+
+- [B] #06 插件 trait — [spec](specs/06-插件trait.md) | 依赖: #01, #02, #03
+  - [ ] 定义 Plugin / LlmProvider / ToolProvider / Renderer trait
+  - [ ] 定义 PluginType, PluginMetadata, HealthStatus, StreamEvent 等类型
+  - [ ] 定义 Message, ContentBlock, Role 基础消息类型
+  - [ ] 验收: `cargo check -p scode-plugin` 通过
+- [B] #07 插件注册表 — [spec](specs/07-插件注册表.md) | 依赖: #01, #02, #03, #06
+  - [ ] 实现 PluginRegistry（注册、查找、过滤）
+  - [ ] 实现 object-safe wrapper trait（LlmProviderPlugin 等）
+  - [ ] 实现依赖拓扑排序（petgraph）
+  - [ ] 实现 init_all / start_all / stop_all 生命周期
+  - [ ] 验收: `cargo test -p scode-plugin` 通过
+
+### B6 — 消息总线 & ToolUse
+
+- [B] #08 消息总线 — [spec](specs/08-消息总线.md) | 依赖: #01, #02, #07
+  - [ ] 定义 BusEvent 枚举（12 种事件）
+  - [ ] 实现 MessageBus（tokio broadcast）
+  - [ ] 实现 BusReceiver（lagged 恢复）
+  - [ ] 验收: `cargo test -p scode-core` 通过
+- [B] #09 ToolUse 协议 — [spec](specs/09-ToolUse协议.md) | 依赖: #01, #02, #07
+  - [ ] 定义 ParamType / ToolParameter / RichToolDefinition / RichToolResult
+  - [ ] 实现 to_json_schema / from_json_schema
+  - [ ] 实现 validate_args 参数验证
+  - [ ] 验收: `cargo test -p scode-plugin` 通过
+
+### B7 — 消息模型 & Token & 重试（可并行）
+
+- [B] #10 消息模型 — [spec](specs/10-消息模型.md) | 依赖: #01, #02, #06, #08, #09
+  - [ ] 扩展 Message（添加 id/timestamp/metadata）
+  - [ ] 实现便捷构造方法（user/assistant/system/tool_result）
+  - [ ] 实现 Conversation struct
+  - [ ] 验收: `cargo test -p scode-core` 通过
+- [B] #12 token 计数 — [spec](specs/12-token计数.md) | 依赖: #01, #02, #06, #08, #09
+  - [ ] 定义 TokenCounter trait
+  - [ ] 实现 EstimateCounter（chars/4 启发式）
+  - [ ] 验收: `cargo test -p scode-llm` 通过
+- [B] #14 重试机制 — [spec](specs/14-重试机制.md) | 依赖: #01, #02, #03, #08
+  - [ ] 实现 RetryPolicy（指数退避 + jitter）
+  - [ ] 实现 RetryExecutor（async + cancellation）
+  - [ ] 实现 is_retryable 错误判断
+  - [ ] 验收: `cargo test -p scode-llm` 通过
+
+### B8 — 上下文 & 滑动窗口（可并行）
+
+- [B] #11 上下文组装 — [spec](specs/11-上下文组装.md) | 依赖: #01, #02, #06, #10, #12
+  - [ ] 实现 ContextAssembler（builder 模式）
+  - [ ] 实现 system prompt 合并逻辑
+  - [ ] 验收: `cargo test -p scode-core` 通过
+- [B] #13 滑动窗口 — [spec](specs/13-滑动窗口.md) | 依赖: #01, #02, #03, #06, #10, #12
+  - [ ] 定义 ContextTruncator trait
+  - [ ] 实现 SlidingWindowStrategy（消息数 + token 双重裁剪）
+  - [ ] 实现工具调用对成对处理
+  - [ ] 验收: `cargo test -p scode-llm` 通过
+
+### B9~B12 — Anthropic Provider（串行）
+
+- [B] #15 Anthropic HTTP 客户端 — [spec](specs/15-Anthropic-HTTP客户端.md) | 依赖: #01, #02, #03, #06, #11, #13, #14
+  - [ ] 实现 AnthropicClient（reqwest）
+  - [ ] 实现 Message → Anthropic API 格式转换
+  - [ ] 实现错误响应解析
+  - [ ] 验收: `cargo test -p scode-provider-anthropic` 通过
+- [B] #16 Anthropic 流式解析 — [spec](specs/16-Anthropic-流式解析.md) | 依赖: #15
+  - [ ] 实现 SseParser（SSE 行解析 + 状态机）
+  - [ ] 实现 parse_stream（Response → Stream\<StreamEvent\>）
+  - [ ] 实现工具参数 JSON 片段累积
+  - [ ] 验收: `cargo test -p scode-provider-anthropic` 通过
+- [B] #17 Anthropic tool 转换 — [spec](specs/17-Anthropic-tool转换.md) | 依赖: #16
+  - [ ] 实现 AnthropicToolConverter
+  - [ ] 实现递归参数类型映射
+  - [ ] 验收: `cargo test -p scode-provider-anthropic` 通过
+- [B] #18 Anthropic Provider 集成 — [spec](specs/18-Anthropic-Provider集成.md) | 依赖: #17
+  - [ ] 实现 AnthropicProvider（Plugin + LlmProvider）
+  - [ ] 实现 chat 完整流程（转换 → 重试 → 流式）
+  - [ ] 实现工厂函数和注册入口
+  - [ ] 验收: `cargo test -p scode-provider-anthropic` 通过
+
+### B13 — Markdown 渲染
+
+- [B] #19 MD 代码块高亮 — [spec](specs/19-Markdown-代码块高亮.md) | 依赖: #01, #02, #06, #18
+  - [ ] 实现 MarkdownRenderer（syntect 语法高亮）
+  - [ ] 实现 RGB → ANSI256 颜色转换
+  - [ ] 实现代码块边框装饰
+  - [ ] 验收: `cargo test -p scode-render` 通过
+- [B] #20 MD 行内格式 — [spec](specs/20-Markdown-行内格式.md) | 依赖: #19
+  - [ ] 集成 pulldown-cmark 解析 Markdown AST
+  - [ ] 实现行内样式（bold/italic/code/link）
+  - [ ] 实现表格渲染（列对齐 + 边框）
+  - [ ] 验收: `cargo test -p scode-render` 通过
+
+### B14 — TUI 布局 & Slash 注册（可并行）
+
+- [B] #21 TUI 布局框架 — [spec](specs/21-TUI-布局框架.md) | 依赖: #01, #02, #05, #08, #20
+  - [ ] 实现 App struct + AppMode
+  - [ ] 实现三区域布局（Ratatui Layout::vertical）
+  - [ ] 实现 setup/restore terminal + panic hook
+  - [ ] 实现 async 事件循环
+  - [ ] 验收: `cargo test -p scode-tui` 通过
+- [B] #26 Slash 命令注册 — [spec](specs/26-Slash命令注册.md) | 依赖: #01, #02, #20
+  - [ ] 实现 CommandRegistry / CommandDef / CommandHandler trait
+  - [ ] 实现命令解析器（`/cmd args` 提取）
+  - [ ] 验收: `cargo test -p scode-cmd` 通过
+
+### B15 — 状态栏 & 内置命令（可并行）
+
+- [B] #22 TUI 状态栏 — [spec](specs/22-TUI-状态栏.md) | 依赖: #21
+  - [ ] 实现 StatusBarState + StatusIndicator
+  - [ ] 实现 StatusBarWidget（ratatui Widget）
+  - [ ] 实现 format_token_count
+  - [ ] 验收: `cargo test -p scode-tui` 通过
+- [B] #27 Slash 内置命令 — [spec](specs/27-Slash内置命令.md) | 依赖: #05, #08, #26
+  - [ ] 实现 8 个命令 handler
+  - [ ] 实现 register_builtin_commands
+  - [ ] 所有文本使用 t! 宏
+  - [ ] 验收: `cargo test -p scode-cmd` 通过
+
+### B16~B18 — TUI 输入 & 消息流（串行）
+
+- [B] #23 TUI 输入区 — [spec](specs/23-TUI-输入区.md) | 依赖: #22
+  - [ ] 实现 InputState（编辑 + 历史 + Unicode）
+  - [ ] 实现 InputWidget
+  - [ ] 验收: `cargo test -p scode-tui` 通过
+- [B] #24 TUI 消息流渲染 — [spec](specs/24-TUI-消息流渲染.md) | 依赖: #23
+  - [ ] 实现 MessageFlowState + RenderedMessage
+  - [ ] 实现消息气泡渲染（Unicode box-drawing）
+  - [ ] 实现流式输出 append
+  - [ ] 验收: `cargo test -p scode-tui` 通过
+- [B] #25 TUI 消息流滚动 — [spec](specs/25-TUI-消息流滚动.md) | 依赖: #24
+  - [ ] 实现 ScrollState（offset + auto_scroll）
+  - [ ] 实现滚动条
+  - [ ] 验收: `cargo test -p scode-tui` 通过
+
+### B19 — 设置页面 & agent.md（可并行）
+
+- [B] #28 TUI 设置页面 — [spec](specs/28-TUI-设置页面.md) | 依赖: #25, #27
+  - [ ] 实现 SettingsState + SettingsField
+  - [ ] 实现 4 个 Tab 页的字段构建
+  - [ ] 实现按键处理（Tab/↑↓/Enter/Esc/Ctrl+S）
+  - [ ] 实现保存到 config.yaml
+  - [ ] 验收: `cargo test -p scode-tui` 通过
+- [B] #29 agent.md 加载器 — [spec](specs/29-agent-md加载器.md) | 依赖: #01, #02
+  - [ ] 实现 AgentMdLoader::find（向上查找）
+  - [ ] 实现 load / load_from
+  - [ ] 实现文件大小检查（>100KB warn, >1MB error）
+  - [ ] 验收: `cargo test -p scode-agent-md` 通过
+
+### B20 — 主程序入口
+
+- [B] #30 主程序入口 — [spec](specs/30-主程序入口与启动流程.md) | 依赖: #28, #29
+  - [ ] 实现 CLI 参数解析（clap）
+  - [ ] 实现 16 步启动序列
+  - [ ] 实现主对话循环（slash 分支 + LLM 分支）
+  - [ ] 实现信号处理（SIGINT/SIGTERM）
+  - [ ] 验收: `cargo build -p scode` 通过
+
+### B21 — 集成测试
+
+- [B] #31 集成测试与验收 — [spec](specs/31-集成测试与验收.md) | 依赖: #30
+  - [ ] 编写集成测试（wiremock mock API）
+  - [ ] 跨平台编译验证
+  - [ ] 代码质量检查（clippy + fmt）
+  - [ ] 验收: `cargo test --workspace` 全部通过
+
+---
+
+## 完成统计
+
+| 指标 | 值 |
+|------|------|
+| 总任务数 | 31 |
+| 已完成 `[x]` | 0 |
+| 进行中 `[~]` | 0 |
+| 待开发 `[ ]` | 1 |
+| 阻塞中 `[B]` | 30 |
+| 完成率 | 0% |
+| 启动日期 | — |
+| 预计完成 | — |

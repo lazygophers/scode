@@ -1,0 +1,12 @@
+[package]
+name = "scode-agent-md"
+version = "0.0.1"
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+description = "agent.md file loader"
+
+[dependencies]
+anyhow.workspace = true
+serde.workspace = true
+tracing.workspace = true

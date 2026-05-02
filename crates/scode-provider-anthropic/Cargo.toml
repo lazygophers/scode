@@ -1,0 +1,19 @@
+[package]
+name = "scode-provider-anthropic"
+version = "0.0.1"
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+description = "Anthropic API provider"
+
+[dependencies]
+scode-llm.workspace = true
+
+anyhow.workspace = true
+thiserror.workspace = true
+async-trait.workspace = true
+tokio.workspace = true
+tracing.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+reqwest.workspace = true
