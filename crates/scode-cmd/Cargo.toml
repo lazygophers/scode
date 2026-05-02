@@ -10,7 +10,9 @@ description = "Slash command system"
 scode-core.workspace = true
 scode-config.workspace = true
 scode-tui.workspace = true
+scode-i18n.workspace = true
 
 anyhow.workspace = true
 async-trait.workspace = true
+tokio.workspace = true
 tracing.workspace = true

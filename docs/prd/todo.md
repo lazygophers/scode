@@ -18,7 +18,7 @@
 ## 当前焦点
 
 **进行中任务**: 无
-**可并行任务**: #23 TUI 输入区, #27 Slash 内置命令, #29 agent.md 加载器
+**可并行任务**: #23 TUI 输入区, #29 agent.md 加载器
 **阻塞项**: 无
 
 ---
@@ -177,11 +177,11 @@
   - [x] 实现 StatusBarWidget（ratatui Widget）
   - [x] 实现 format_token_count
   - [x] 验收: `cargo test -p scode-tui` 通过
-- [ ] #27 Slash 内置命令 — [spec](specs/27-Slash内置命令.md) | 依赖: #05, #08, #26
-  - [ ] 实现 8 个命令 handler
-  - [ ] 实现 register_builtin_commands
-  - [ ] 所有文本使用 t! 宏
-  - [ ] 验收: `cargo test -p scode-cmd` 通过
+- [x] #27 Slash 内置命令 — [spec](specs/27-Slash内置命令.md) | 依赖: #05, #08, #26
+  - [x] 实现 8 个命令 handler
+  - [x] 实现 register_builtin_commands
+  - [x] 所有文本使用 t! 宏
+  - [x] 验收: `cargo test -p scode-cmd` 通过
 
 ### B16~B18 — TUI 输入 & 消息流（串行）
 
@@ -237,10 +237,10 @@
 | 指标 | 值 |
 |------|------|
 | 总任务数 | 31 |
-| 已完成 `[x]` | 16 |
+| 已完成 `[x]` | 17 |
 | 进行中 `[~]` | 0 |
 | 待开发 `[ ]` | 5 |
-| 阻塞中 `[B]` | 5 |
-| 完成率 | 52% |
+| 阻塞中 `[B]` | 4 |
+| 完成率 | 55% |
 | 启动日期 | 2026-05-02 |
 | 预计完成 | — |
