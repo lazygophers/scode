@@ -89,7 +89,7 @@ coverage:
 	@if [ -z "$(CARGO)" ]; then \
 		echo "cargo not found, skipping"; \
 	else \
-		cargo llvm-cov --workspace --lcid --cobertura --output-path cobertura.xml; \
+		cargo llvm-cov --workspace --cobertura --output-path cobertura.xml; \
 	fi
 
 # 测试覆盖率（HTML 报告）
@@ -108,7 +108,7 @@ coverage-xml:
 	@if [ -z "$(CARGO)" ]; then \
 		echo "cargo not found, skipping"; \
 	else \
-		cargo llvm-cov --workspace --lcid --cobertura --output-path cobertura.xml; \
+		cargo llvm-cov --workspace --cobertura --output-path cobertura.xml; \
 		echo "Coverage report: cobertura.xml"; \
 	fi
 
