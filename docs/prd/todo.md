@@ -18,7 +18,7 @@
 ## 当前焦点
 
 **进行中任务**: 无
-**可并行任务**: #22 TUI 状态栏, #27 Slash 内置命令, #29 agent.md 加载器
+**可并行任务**: #23 TUI 输入区, #27 Slash 内置命令, #29 agent.md 加载器
 **阻塞项**: 无
 
 ---
@@ -172,11 +172,11 @@
 
 ### B15 — 状态栏 & 内置命令（可并行）
 
-- [ ] #22 TUI 状态栏 — [spec](specs/22-TUI-状态栏.md) | 依赖: #21
-  - [ ] 实现 StatusBarState + StatusIndicator
-  - [ ] 实现 StatusBarWidget（ratatui Widget）
-  - [ ] 实现 format_token_count
-  - [ ] 验收: `cargo test -p scode-tui` 通过
+- [x] #22 TUI 状态栏 — [spec](specs/22-TUI-状态栏.md) | 依赖: #21
+  - [x] 实现 StatusBarState + StatusIndicator
+  - [x] 实现 StatusBarWidget（ratatui Widget）
+  - [x] 实现 format_token_count
+  - [x] 验收: `cargo test -p scode-tui` 通过
 - [ ] #27 Slash 内置命令 — [spec](specs/27-Slash内置命令.md) | 依赖: #05, #08, #26
   - [ ] 实现 8 个命令 handler
   - [ ] 实现 register_builtin_commands
@@ -185,7 +185,7 @@
 
 ### B16~B18 — TUI 输入 & 消息流（串行）
 
-- [B] #23 TUI 输入区 — [spec](specs/23-TUI-输入区.md) | 依赖: #22
+- [ ] #23 TUI 输入区 — [spec](specs/23-TUI-输入区.md) | 依赖: #22
   - [ ] 实现 InputState（编辑 + 历史 + Unicode）
   - [ ] 实现 InputWidget
   - [ ] 验收: `cargo test -p scode-tui` 通过
@@ -237,10 +237,10 @@
 | 指标 | 值 |
 |------|------|
 | 总任务数 | 31 |
-| 已完成 `[x]` | 15 |
+| 已完成 `[x]` | 16 |
 | 进行中 `[~]` | 0 |
-| 待开发 `[ ]` | 4 |
-| 阻塞中 `[B]` | 6 |
-| 完成率 | 48% |
+| 待开发 `[ ]` | 5 |
+| 阻塞中 `[B]` | 5 |
+| 完成率 | 52% |
 | 启动日期 | 2026-05-02 |
 | 预计完成 | — |

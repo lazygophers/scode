@@ -3,11 +3,11 @@
 use ratatui::{
     Frame,
     layout::{Constraint, Layout},
-    style::{Color, Style},
     widgets::{Block, Borders, Paragraph},
 };
 
-use crate::app::{App, AppMode};
+use crate::app::App;
+use crate::status_bar::StatusBarWidget;
 
 // ──────────────────────────────────────────
 // 布局常量
@@ -43,7 +43,7 @@ pub fn ui(frame: &mut Frame, app: &App) {
     .split(area);
 
     // ── 状态栏 ──
-    let status_bar = render_status_bar(app);
+    let status_bar = StatusBarWidget::new(&app.status_bar);
     frame.render_widget(status_bar, chunks[0]);
 
     // ── 消息流区域 ──
@@ -58,20 +58,6 @@ pub fn ui(frame: &mut Frame, app: &App) {
 // ──────────────────────────────────────────
 // 占位 Widget（后续 spec 替换）
 // ──────────────────────────────────────────
-
-/// 渲染状态栏（占位）
-///
-/// 显示当前模式名称。后续 spec 替换为完整状态栏组件。
-fn render_status_bar(app: &App) -> Paragraph<'static> {
-    let mode_str = match app.mode {
-        AppMode::Normal => " NORMAL ",
-        AppMode::Settings => " SETTINGS ",
-        AppMode::Help => " HELP ",
-    };
-
-    Paragraph::new(mode_str)
-        .style(Style::default().fg(Color::White).bg(Color::DarkGray))
-}
 
 /// 渲染消息流区域（占位）
 ///
@@ -100,6 +86,7 @@ fn render_input_area(_app: &App) -> Paragraph<'static> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::app::AppMode;
     use ratatui::backend::TestBackend;
     use ratatui::Terminal;
 
@@ -167,7 +154,7 @@ mod tests {
     #[test]
     fn test_render_status_bar_normal() {
         let app = App::new();
-        let widget = render_status_bar(&app);
+        let widget = StatusBarWidget::new(&app.status_bar);
         // 不 panic 即可，内容由后续 spec 完善
         let _ = widget;
     }

@@ -1,5 +1,7 @@
 // crates/scode-tui/src/app.rs
 
+use crate::status_bar::StatusBarState;
+
 // ──────────────────────────────────────────
 // 应用模式
 // ──────────────────────────────────────────
@@ -37,6 +39,8 @@ pub struct App {
     pub mode: AppMode,
     /// 是否仍在运行（设为 false 退出事件循环）
     pub running: bool,
+    /// 状态栏状态
+    pub status_bar: StatusBarState,
 }
 
 impl App {
@@ -45,6 +49,7 @@ impl App {
         Self {
             mode: AppMode::Normal,
             running: true,
+            status_bar: StatusBarState::new(),
         }
     }
 
