@@ -1482,8 +1482,12 @@ dependencies = [
 name = "scode-plugin"
 version = "0.0.1"
 dependencies = [
- "anyhow",
- "async-trait",
+ "futures-core",
+ "scode-config",
+ "scode-core",
+ "serde",
+ "serde_json",
+ "tokio",
  "tracing",
 ]
 

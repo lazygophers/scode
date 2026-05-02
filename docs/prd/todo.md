@@ -17,7 +17,7 @@
 
 ## 当前焦点
 
-**下一个可执行任务**: #06 插件 trait
+**下一个可执行任务**: #07 插件注册表 | 依赖: #01, #02, #03, #06
 **阻塞项**: 无
 
 ---
@@ -67,12 +67,12 @@
 
 ### B5 — 插件系统
 
-- [ ] #06 插件 trait — [spec](specs/06-插件trait.md) | 依赖: #01, #02, #03
-  - [ ] 定义 Plugin / LlmProvider / ToolProvider / Renderer trait
-  - [ ] 定义 PluginType, PluginMetadata, HealthStatus, StreamEvent 等类型
+- [x] #06 插件 trait — [spec](specs/06-插件trait.md) | 依赖: #01, #02, #03
+  - [x] 定义 Plugin / LlmProvider / ToolProvider / Renderer trait
+  - [x] 定义 PluginType, PluginMetadata, HealthStatus, StreamEvent 等类型
   - [ ] 定义 Message, ContentBlock, Role 基础消息类型
   - [ ] 验收: `cargo check -p scode-plugin` 通过
-- [B] #07 插件注册表 — [spec](specs/07-插件注册表.md) | 依赖: #01, #02, #03, #06
+- [ ] #07 插件注册表 — [spec](specs/07-插件注册表.md) | 依赖: #01, #02, #03, #06
   - [ ] 实现 PluginRegistry（注册、查找、过滤）
   - [ ] 实现 object-safe wrapper trait（LlmProviderPlugin 等）
   - [ ] 实现依赖拓扑排序（petgraph）
@@ -236,10 +236,10 @@
 | 指标 | 值 |
 |------|------|
 | 总任务数 | 31 |
-| 已完成 `[x]` | 3 |
+| 已完成 `[x]` | 6 |
 | 进行中 `[~]` | 0 |
-| 待开发 `[ ]` | 2 |
-| 阻塞中 `[B]` | 26 |
-| 完成率 | 10% |
+| 待开发 `[ ]` | 1 |
+| 阻塞中 `[B]` | 24 |
+| 完成率 | 19% |
 | 启动日期 | 2026-05-02 |
 | 预计完成 | — |

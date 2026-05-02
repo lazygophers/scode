@@ -7,6 +7,12 @@ repository.workspace = true
 description = "Plugin trait and registry"
 
 [dependencies]
-anyhow.workspace = true
-async-trait.workspace = true
-tracing.workspace = true
+scode-core = { workspace = true }
+scode-config = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+futures-core = { workspace = true }
+tracing = { workspace = true }
+
+[dev-dependencies]
+tokio = { workspace = true }
