@@ -24,25 +24,20 @@ use crate::types::{
 // 类型别名：简化复杂 boxed future 类型
 // ──────────────────────────────────────────
 
-/// LLM chat 返回的流类型
+#[allow(dead_code)]
 type LlmStream = Pin<Box<dyn Stream<Item = Result<StreamEvent>> + Send + 'static>>;
 
-/// chat_boxed 返回的 Future 类型
-type ChatBoxedFuture = Pin<
-    Box<
-        dyn std::future::Future<Output = Result<LlmStream>> + Send + 'static,
-    >,
->;
+#[allow(dead_code)]
+type ChatBoxedFuture =
+    Pin<Box<dyn std::future::Future<Output = Result<LlmStream>> + Send + 'static>>;
 
-/// models_boxed 返回的 Future 类型
-type ModelsBoxedFuture = Pin<
-    Box<dyn std::future::Future<Output = Result<Vec<ModelInfo>>> + Send + 'static>,
->;
+#[allow(dead_code)]
+type ModelsBoxedFuture =
+    Pin<Box<dyn std::future::Future<Output = Result<Vec<ModelInfo>>> + Send + 'static>>;
 
-/// execute_boxed 返回的 Future 类型
-type ExecuteBoxedFuture = Pin<
-    Box<dyn std::future::Future<Output = Result<ToolResult>> + Send + 'static>,
->;
+#[allow(dead_code)]
+type ExecuteBoxedFuture =
+    Pin<Box<dyn std::future::Future<Output = Result<ToolResult>> + Send + 'static>>;
 
 // ──────────────────────────────────────────
 // 插件状态机
@@ -88,31 +83,10 @@ impl std::fmt::Display for PluginState {
 /// 实现时必须克隆必要的数据到 async 块中。
 pub trait LlmProviderPlugin: Plugin {
     /// 发送聊天请求（boxed future 版本）
-    fn chat_boxed(
-        &self,
-        messages: &[Message],
-        options: &ChatOptions,
-    ) -> std::pin::Pin<
-        Box<
-            dyn std::future::Future<
-                    Output = Result<
-                        std::pin::Pin<
-                            Box<
-                                dyn futures_core::Stream<Item = Result<StreamEvent>>
-                                    + Send
-                                    + 'static,
-                            >,
-                        >,
-                    >,
-                > + Send
-                + 'static,
-        >,
-    >;
+    fn chat_boxed(&self, messages: &[Message], options: &ChatOptions) -> ChatBoxedFuture;
 
     /// 查询支持的模型列表（boxed future 版本）
-    fn models_boxed(
-        &self,
-    ) -> std::pin::Pin<Box<dyn std::future::Future<Output = Result<Vec<ModelInfo>>> + Send + 'static>>;
+    fn models_boxed(&self) -> ModelsBoxedFuture;
 
     /// 估算文本的 token 数量
     fn count_tokens(&self, text: &str) -> Result<usize>;
@@ -179,11 +153,7 @@ pub trait ToolProviderPlugin: Plugin {
     fn tools(&self) -> Vec<ToolDefinition>;
 
     /// 执行工具（boxed future 版本）
-    fn execute_boxed(
-        &self,
-        tool_name: &str,
-        params: serde_json::Value,
-    ) -> std::pin::Pin<Box<dyn std::future::Future<Output = Result<ToolResult>> + Send + 'static>>;
+    fn execute_boxed(&self, tool_name: &str, params: serde_json::Value) -> ExecuteBoxedFuture;
 }
 
 /// 为所有 `ToolProvider` 实现者自动实现 `ToolProviderPlugin`。
@@ -687,7 +657,6 @@ impl PluginRegistry {
 mod tests {
     use super::*;
     use scode_config::{GeneralConfig, PluginConfig};
-    use std::cell::RefCell;
 
     // ──────────────────────────────────────────
     // Mock Plugin 实现
@@ -751,6 +720,7 @@ mod tests {
             self
         }
 
+        #[allow(dead_code)]
         fn with_start_fail(mut self) -> Self {
             self.config.start_fail = true;
             self

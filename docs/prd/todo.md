@@ -17,7 +17,7 @@
 
 ## 当前焦点
 
-**下一个可执行任务**: #07 插件注册表 | 依赖: #01, #02, #03, #06
+**下一个可执行任务**: #08 消息总线 | 依赖: #01, #02, #07
 **阻塞项**: 无
 
 ---
@@ -72,21 +72,21 @@
   - [x] 定义 PluginType, PluginMetadata, HealthStatus, StreamEvent 等类型
   - [ ] 定义 Message, ContentBlock, Role 基础消息类型
   - [ ] 验收: `cargo check -p scode-plugin` 通过
-^- [~] #07 插件注册表 — [spec](specs/07-插件注册表.md) | 依赖: #01, #02, #03, #06
-  - [ ] 实现 PluginRegistry（注册、查找、过滤）
-  - [ ] 实现 object-safe wrapper trait（LlmProviderPlugin 等）
-  - [ ] 实现依赖拓扑排序（petgraph）
-  - [ ] 实现 init_all / start_all / stop_all 生命周期
-  - [ ] 验收: `cargo test -p scode-plugin` 通过
+^- [x] #07 插件注册表 — [spec](specs/07-插件注册表.md) | 依赖: #01, #02, #03, #06
+  - [x] 实现 PluginRegistry（注册、查找、过滤）
+  - [x] 实现 object-safe wrapper trait（LlmProviderPlugin 等）
+  - [x] 实现依赖拓扑排序（petgraph）
+  - [x] 实现 init_all / start_all / stop_all 生命周期
+  - [x] 验收: `cargo test -p scode-plugin` 通过
 
 ### B6 — 消息总线 & ToolUse
 
-- [B] #08 消息总线 — [spec](specs/08-消息总线.md) | 依赖: #01, #02, #07
+^- [ ] #08 消息总线 — [spec](specs/08-消息总线.md) | 依赖: #01, #02, #07
   - [ ] 定义 BusEvent 枚举（12 种事件）
   - [ ] 实现 MessageBus（tokio broadcast）
   - [ ] 实现 BusReceiver（lagged 恢复）
   - [ ] 验收: `cargo test -p scode-core` 通过
-- [B] #09 ToolUse 协议 — [spec](specs/09-ToolUse协议.md) | 依赖: #01, #02, #07
+^- [ ] #09 ToolUse 协议 — [spec](specs/09-ToolUse协议.md) | 依赖: #01, #02, #07
   - [ ] 定义 ParamType / ToolParameter / RichToolDefinition / RichToolResult
   - [ ] 实现 to_json_schema / from_json_schema
   - [ ] 实现 validate_args 参数验证
@@ -236,7 +236,7 @@
 | 指标 | 值 |
 |------|------|
 | 总任务数 | 31 |
-| 已完成 `[x]` | 6 |
+| 已完成 `[x]` | 7 |
 | 进行中 `[~]` | 0 |
 | 待开发 `[ ]` | 1 |
 | 阻塞中 `[B]` | 24 |
