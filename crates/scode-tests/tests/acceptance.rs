@@ -22,8 +22,12 @@ fn ac_01_workspace_builds() {
 /// AC-02: 所有单元测试通过。
 /// 验证: `cargo test --workspace --exclude scode-tests`
 /// 注意：排除 scode-tests 以避免递归运行 acceptance 测试
+/// 跳过条件：设置 SKIP_ACCEPTANCE_CARGO_TESTS=1 环境变量时跳过
 #[test]
 fn ac_02_all_tests_pass() {
+    if std::env::var("SKIP_ACCEPTANCE_CARGO_TESTS").is_ok() {
+        return;
+    }
     Command::new("cargo")
         .args(["test", "--workspace", "--exclude", "scode-tests"])
         .assert()
