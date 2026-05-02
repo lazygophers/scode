@@ -7,7 +7,9 @@
 
 pub mod client;
 pub mod sse;
+pub mod tool_convert;
 pub mod types;
 
 pub use client::AnthropicClient;
 pub use sse::SseParser;
+pub use tool_convert::AnthropicToolConverter;

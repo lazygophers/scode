@@ -17,7 +17,8 @@
 
 ## 当前焦点
 
-**下一个可执行任务**: #17 Anthropic tool 转换 | 依赖: #16
+**下一个可执行任务**: #18 Anthropic Provider 集成 | 依赖: #17
+**可并行任务**: #29 agent.md 加载器 | 依赖: #01, #02
 **阻塞项**: 无
 
 ---
@@ -133,11 +134,11 @@
   - [x] 实现 parse_stream（Response → Stream\<StreamEvent\>）
   - [x] 实现工具参数 JSON 片段累积
   - [x] 验收: `cargo test -p scode-provider-anthropic` 通过
-- [ ] #17 Anthropic tool 转换 — [spec](specs/17-Anthropic-tool转换.md) | 依赖: #16
-  - [ ] 实现 AnthropicToolConverter
-  - [ ] 实现递归参数类型映射
-  - [ ] 验收: `cargo test -p scode-provider-anthropic` 通过
-- [B] #18 Anthropic Provider 集成 — [spec](specs/18-Anthropic-Provider集成.md) | 依赖: #17
+- [x] #17 Anthropic tool 转换 — [spec](specs/17-Anthropic-tool转换.md) | 依赖: #16
+  - [x] 实现 AnthropicToolConverter
+  - [x] 实现递归参数类型映射
+  - [x] 验收: `cargo test -p scode-provider-anthropic` 通过
+- [ ] #18 Anthropic Provider 集成 — [spec](specs/18-Anthropic-Provider集成.md) | 依赖: #17
   - [ ] 实现 AnthropicProvider（Plugin + LlmProvider）
   - [ ] 实现 chat 完整流程（转换 → 重试 → 流式）
   - [ ] 实现工厂函数和注册入口
@@ -206,7 +207,7 @@
   - [ ] 实现按键处理（Tab/↑↓/Enter/Esc/Ctrl+S）
   - [ ] 实现保存到 config.yaml
   - [ ] 验收: `cargo test -p scode-tui` 通过
-- [B] #29 agent.md 加载器 — [spec](specs/29-agent-md加载器.md) | 依赖: #01, #02
+- [ ] #29 agent.md 加载器 — [spec](specs/29-agent-md加载器.md) | 依赖: #01, #02
   - [ ] 实现 AgentMdLoader::find（向上查找）
   - [ ] 实现 load / load_from
   - [ ] 实现文件大小检查（>100KB warn, >1MB error）
@@ -236,10 +237,10 @@
 | 指标 | 值 |
 |------|------|
 | 总任务数 | 31 |
-| 已完成 `[x]` | 16 |
+| 已完成 `[x]` | 17 |
 | 进行中 `[~]` | 0 |
-| 待开发 `[ ]` | 1 |
-| 阻塞中 `[B]` | 14 |
-| 完成率 | 52% |
+| 待开发 `[ ]` | 2 |
+| 阻塞中 `[B]` | 12 |
+| 完成率 | 55% |
 | 启动日期 | 2026-05-02 |
 | 预计完成 | — |
