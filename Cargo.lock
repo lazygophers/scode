@@ -1923,10 +1923,12 @@ name = "scode-tui"
 version = "0.0.1"
 dependencies = [
  "anyhow",
+ "chrono",
  "crossterm",
  "futures",
  "ratatui",
  "scode-core",
+ "scode-plugin",
  "scode-render",
  "tokio",
  "tracing",

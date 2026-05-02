@@ -18,8 +18,8 @@
 ## 当前焦点
 
 **进行中任务**: 无
-**可并行任务**: #24 TUI 消息流渲染, #29 agent.md 加载器
-**阻塞项**: #25 TUI 消息流滚动, #28 TUI 设置页面, #30 主程序入口, #31 集成测试与验收
+**可并行任务**: #25 TUI 消息流滚动, #29 agent.md 加载器
+**阻塞项**: #28 TUI 设置页面, #30 主程序入口, #31 集成测试与验收
 
 ---
 
@@ -189,12 +189,12 @@
   - [x] 实现 InputState（编辑 + 历史 + Unicode）
   - [x] 实现 InputWidget
   - [x] 验收: `cargo test -p scode-tui` 通过
-- [ ] #24 TUI 消息流渲染 — [spec](specs/24-TUI-消息流渲染.md) | 依赖: #23
-  - [ ] 实现 MessageFlowState + RenderedMessage
-  - [ ] 实现消息气泡渲染（Unicode box-drawing）
-  - [ ] 实现流式输出 append
-  - [ ] 验收: `cargo test -p scode-tui` 通过
-- [B] #25 TUI 消息流滚动 — [spec](specs/25-TUI-消息流滚动.md) | 依赖: #24
+- [x] #24 TUI 消息流渲染 — [spec](specs/24-TUI-消息流渲染.md) | 依赖: #23
+  - [x] 实现 MessageFlowState + RenderedMessage
+  - [x] 实现消息气泡渲染（Unicode box-drawing）
+  - [x] 实现流式输出 append
+  - [x] 验收: `cargo test -p scode-tui` 通过
+- [ ] #25 TUI 消息流滚动 — [spec](specs/25-TUI-消息流滚动.md) | 依赖: #24
   - [ ] 实现 ScrollState（offset + auto_scroll）
   - [ ] 实现滚动条
   - [ ] 验收: `cargo test -p scode-tui` 通过
@@ -237,10 +237,10 @@
 | 指标 | 值 |
 |------|------|
 | 总任务数 | 31 |
-| 已完成 `[x]` | 18 |
+| 已完成 `[x]` | 19 |
 | 进行中 `[~]` | 0 |
 | 待开发 `[ ]` | 5 |
-| 阻塞中 `[B]` | 4 |
-| 完成率 | 58% |
+| 阻塞中 `[B]` | 3 |
+| 完成率 | 61% |
 | 启动日期 | 2026-05-02 |
 | 预计完成 | — |

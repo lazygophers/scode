@@ -9,8 +9,10 @@ description = "TUI interface components"
 [dependencies]
 scode-core.workspace = true
 scode-render.workspace = true
+scode-plugin.workspace = true
 futures.workspace = true
 
+chrono.workspace = true
 ratatui.workspace = true
 crossterm.workspace = true
 anyhow.workspace = true
