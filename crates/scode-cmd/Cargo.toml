@@ -8,6 +8,8 @@ description = "Slash command system"
 
 [dependencies]
 scode-core.workspace = true
+scode-config.workspace = true
+scode-tui.workspace = true
 
 anyhow.workspace = true
 async-trait.workspace = true

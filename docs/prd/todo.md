@@ -17,8 +17,8 @@
 
 ## 当前焦点
 
-**下一个可执行任务**: #22 TUI 状态栏 | 依赖: #21
-**可并行任务**: #26 Slash 命令注册, #29 agent.md 加载器
+**进行中任务**: 无
+**可并行任务**: #22 TUI 状态栏, #27 Slash 内置命令, #29 agent.md 加载器
 **阻塞项**: 无
 
 ---
@@ -165,10 +165,10 @@
   - [x] 实现 setup/restore terminal + panic hook
   - [x] 实现 async 事件循环
   - [x] 验收: `cargo test -p scode-tui` 通过
-- [ ] #26 Slash 命令注册 — [spec](specs/26-Slash命令注册.md) | 依赖: #01, #02, #20
-  - [ ] 实现 CommandRegistry / CommandDef / CommandHandler trait
-  - [ ] 实现命令解析器（`/cmd args` 提取）
-  - [ ] 验收: `cargo test -p scode-cmd` 通过
+- [x] #26 Slash 命令注册 — [spec](specs/26-Slash命令注册.md) | 依赖: #01, #02, #20
+  - [x] 实现 CommandRegistry / CommandDef / CommandHandler trait
+  - [x] 实现命令解析器（`/cmd args` 提取）
+  - [x] 验收: `cargo test -p scode-cmd` 通过
 
 ### B15 — 状态栏 & 内置命令（可并行）
 
@@ -177,7 +177,7 @@
   - [ ] 实现 StatusBarWidget（ratatui Widget）
   - [ ] 实现 format_token_count
   - [ ] 验收: `cargo test -p scode-tui` 通过
-- [B] #27 Slash 内置命令 — [spec](specs/27-Slash内置命令.md) | 依赖: #05, #08, #26
+- [ ] #27 Slash 内置命令 — [spec](specs/27-Slash内置命令.md) | 依赖: #05, #08, #26
   - [ ] 实现 8 个命令 handler
   - [ ] 实现 register_builtin_commands
   - [ ] 所有文本使用 t! 宏
@@ -237,10 +237,10 @@
 | 指标 | 值 |
 |------|------|
 | 总任务数 | 31 |
-| 已完成 `[x]` | 14 |
+| 已完成 `[x]` | 15 |
 | 进行中 `[~]` | 0 |
-| 待开发 `[ ]` | 3 |
-| 阻塞中 `[B]` | 7 |
-| 完成率 | 45% |
+| 待开发 `[ ]` | 4 |
+| 阻塞中 `[B]` | 6 |
+| 完成率 | 48% |
 | 启动日期 | 2026-05-02 |
 | 预计完成 | — |
