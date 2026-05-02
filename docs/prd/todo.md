@@ -17,7 +17,7 @@
 
 ## 当前焦点
 
-**下一个可执行任务**: #16 Anthropic 流式解析 | 依赖: #15
+**下一个可执行任务**: #17 Anthropic tool 转换 | 依赖: #16
 **阻塞项**: 无
 
 ---
@@ -128,12 +128,12 @@
   - [x] 实现 Message → Anthropic API 格式转换
   - [x] 实现错误响应解析
   - [x] 验收: `cargo test -p scode-provider-anthropic` 通过
-- [ ] #16 Anthropic 流式解析 — [spec](specs/16-Anthropic-流式解析.md) | 依赖: #15
-  - [ ] 实现 SseParser（SSE 行解析 + 状态机）
-  - [ ] 实现 parse_stream（Response → Stream\<StreamEvent\>）
-  - [ ] 实现工具参数 JSON 片段累积
-  - [ ] 验收: `cargo test -p scode-provider-anthropic` 通过
-- [B] #17 Anthropic tool 转换 — [spec](specs/17-Anthropic-tool转换.md) | 依赖: #16
+- [x] #16 Anthropic 流式解析 — [spec](specs/16-Anthropic-流式解析.md) | 依赖: #15
+  - [x] 实现 SseParser（SSE 行解析 + 状态机）
+  - [x] 实现 parse_stream（Response → Stream\<StreamEvent\>）
+  - [x] 实现工具参数 JSON 片段累积
+  - [x] 验收: `cargo test -p scode-provider-anthropic` 通过
+- [ ] #17 Anthropic tool 转换 — [spec](specs/17-Anthropic-tool转换.md) | 依赖: #16
   - [ ] 实现 AnthropicToolConverter
   - [ ] 实现递归参数类型映射
   - [ ] 验收: `cargo test -p scode-provider-anthropic` 通过
@@ -236,10 +236,10 @@
 | 指标 | 值 |
 |------|------|
 | 总任务数 | 31 |
-| 已完成 `[x]` | 15 |
+| 已完成 `[x]` | 16 |
 | 进行中 `[~]` | 0 |
 | 待开发 `[ ]` | 1 |
-| 阻塞中 `[B]` | 15 |
-| 完成率 | 48% |
+| 阻塞中 `[B]` | 14 |
+| 完成率 | 52% |
 | 启动日期 | 2026-05-02 |
 | 预计完成 | — |
