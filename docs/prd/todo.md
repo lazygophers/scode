@@ -17,7 +17,7 @@
 
 ## 当前焦点
 
-**下一个可执行任务**: #18 Anthropic Provider 集成 | 依赖: #17
+**下一个可执行任务**: #19 MD 代码块高亮 | 依赖: #18
 **可并行任务**: #29 agent.md 加载器 | 依赖: #01, #02
 **阻塞项**: 无
 
@@ -138,15 +138,15 @@
   - [x] 实现 AnthropicToolConverter
   - [x] 实现递归参数类型映射
   - [x] 验收: `cargo test -p scode-provider-anthropic` 通过
-- [ ] #18 Anthropic Provider 集成 — [spec](specs/18-Anthropic-Provider集成.md) | 依赖: #17
-  - [ ] 实现 AnthropicProvider（Plugin + LlmProvider）
-  - [ ] 实现 chat 完整流程（转换 → 重试 → 流式）
-  - [ ] 实现工厂函数和注册入口
-  - [ ] 验收: `cargo test -p scode-provider-anthropic` 通过
+- [x] #18 Anthropic Provider 集成 — [spec](specs/18-Anthropic-Provider集成.md) | 依赖: #17
+  - [x] 实现 AnthropicProvider（Plugin + LlmProvider）
+  - [x] 实现 chat 完整流程（转换 → 重试 → 流式）
+  - [x] 实现工厂函数和注册入口
+  - [x] 验收: `cargo test -p scode-provider-anthropic` 通过
 
 ### B13 — Markdown 渲染
 
-- [B] #19 MD 代码块高亮 — [spec](specs/19-Markdown-代码块高亮.md) | 依赖: #01, #02, #06, #18
+- [ ] #19 MD 代码块高亮 — [spec](specs/19-Markdown-代码块高亮.md) | 依赖: #01, #02, #06, #18
   - [ ] 实现 MarkdownRenderer（syntect 语法高亮）
   - [ ] 实现 RGB → ANSI256 颜色转换
   - [ ] 实现代码块边框装饰
@@ -237,10 +237,10 @@
 | 指标 | 值 |
 |------|------|
 | 总任务数 | 31 |
-| 已完成 `[x]` | 17 |
+| 已完成 `[x]` | 18 |
 | 进行中 `[~]` | 0 |
 | 待开发 `[ ]` | 2 |
-| 阻塞中 `[B]` | 12 |
-| 完成率 | 55% |
+| 阻塞中 `[B]` | 11 |
+| 完成率 | 58% |
 | 启动日期 | 2026-05-02 |
 | 预计完成 | — |
