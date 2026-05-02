@@ -17,8 +17,7 @@
 
 ## 当前焦点
 
-**进行中**: #01 项目脚手架
-**下一个可执行任务**: 无（当前进行中）
+**下一个可执行任务**: #02 错误与日志
 **阻塞项**: 无
 
 ---
@@ -27,18 +26,18 @@
 
 ### B1 — 项目脚手架
 
-- [~] #01 项目脚手架 — [spec](specs/01-项目脚手架.md) | 依赖: 无
-  - [ ] 创建 workspace 根 `Cargo.toml`（11 个 crate members）
-  - [ ] 创建各 crate 目录及 `Cargo.toml` + `src/lib.rs`
-  - [ ] 创建 `build.rs`（从 `.version` 读取版本号）
-  - [ ] 创建 `.gitignore`、`rustfmt.toml`、`clippy.toml`
-  - [ ] 创建 `.github/workflows/ci.yml`
-  - [ ] 下载 AGPLv3 LICENSE 文件
-  - [ ] 验收: `cargo build --workspace` 通过
+- [x] #01 项目脚手架 — [spec](specs/01-项目脚手架.md) | 依赖: 无
+  - [x] 创建 workspace 根 `Cargo.toml`（11 个 crate members）
+  - [x] 创建各 crate 目录及 `Cargo.toml` + `src/lib.rs`
+  - [x] 创建 `build.rs`（从 `.version` 读取版本号）
+  - [x] 创建 `.gitignore`、`rustfmt.toml`、`clippy.toml`
+  - [x] 创建 `.github/workflows/ci.yml`
+  - [x] 下载 AGPLv3 LICENSE 文件
+  - [x] 验收: `cargo build --workspace` 通过
 
 ### B2 — 错误与日志
 
-- [B] #02 错误与日志 — [spec](specs/02-错误与日志.md) | 依赖: #01
+- [ ] #02 错误与日志 — [spec](specs/02-错误与日志.md) | 依赖: #01
   - [ ] 实现 `ScodeError` 枚举（9 个变体）
   - [ ] 实现 `type Result<T>` 别名
   - [ ] 实现 `init_logging()` 日志初始化
@@ -237,10 +236,10 @@
 | 指标 | 值 |
 |------|------|
 | 总任务数 | 31 |
-| 已完成 `[x]` | 0 |
+| 已完成 `[x]` | 1 |
 | 进行中 `[~]` | 0 |
 | 待开发 `[ ]` | 1 |
-| 阻塞中 `[B]` | 30 |
-| 完成率 | 0% |
-| 启动日期 | — |
+| 阻塞中 `[B]` | 29 |
+| 完成率 | 3% |
+| 启动日期 | 2026-05-02 |
 | 预计完成 | — |

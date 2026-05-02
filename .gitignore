@@ -27,3 +27,10 @@
 
 # lazygophers
 .lazygophers/
+
+# 测试覆盖率报告
+coverage/
+*.profraw
+*.profdata
+cobertura.xml
+lcov.info

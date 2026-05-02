@@ -73,3 +73,16 @@ directories = "5.0"
 lto = true
 codegen-units = 1
 strip = true
+
+# 测试覆盖率配置
+[workspace.metadata.cargo-llvm-cov]
+# lcov.info 的输出目录
+lcov-out-dir = "coverage"
+# 生成 HTML 报告
+html = true
+# 生成条件覆盖率
+branch-coverage = true
+# 区域覆盖率
+region-coverage = true
+# 分行覆盖率
+line-coverage = true

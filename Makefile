@@ -1,7 +1,12 @@
-.PHONY: all check test fmt clippy clean help
+.PHONY: all check test fmt clippy clean install uninstall coverage coverage-html coverage-xml help
 
 # 检查 cargo 是否可用
 CARGO := $(shell command -v cargo 2>/dev/null)
+
+# 项目配置
+BINARY_NAME := scode
+INSTALL_DIR := $(HOME)/.scode/bin
+SOURCE_DIR := $(shell pwd)
 
 # 默认目标：运行所有验收检查
 all: check test fmt clippy
@@ -78,6 +83,35 @@ test:
 		cargo test --workspace; \
 	fi
 
+# 测试覆盖率（终端输出）
+coverage:
+	@echo "=== 测试覆盖率（终端） ==="
+	@if [ -z "$(CARGO)" ]; then \
+		echo "cargo not found, skipping"; \
+	else \
+		cargo llvm-cov --workspace --lcid --cobertura --output-path cobertura.xml; \
+	fi
+
+# 测试覆盖率（HTML 报告）
+coverage-html:
+	@echo "=== 测试覆盖率（HTML） ==="
+	@if [ -z "$(CARGO)" ]; then \
+		echo "cargo not found, skipping"; \
+	else \
+		cargo llvm-cov --workspace --html --output-dir coverage; \
+		echo "Coverage report: coverage/index.html"; \
+	fi
+
+# 测试覆盖率（XML 报告，用于 CI）
+coverage-xml:
+	@echo "=== 测试覆盖率（XML） ==="
+	@if [ -z "$(CARGO)" ]; then \
+		echo "cargo not found, skipping"; \
+	else \
+		cargo llvm-cov --workspace --lcid --cobertura --output-path cobertura.xml; \
+		echo "Coverage report: cobertura.xml"; \
+	fi
+
 # AC-7: 验证 crate 数量
 verify-crates:
 	@echo "=== AC-7: 验证 crate 数量 ==="
@@ -108,6 +142,38 @@ verify: fmt-fix check test fmt clippy verify-crates verify-version verify-ci
 	@echo "=== 所有验收检查通过 ===="
 	@echo "==================================="
 
+# 安装到 ~/.scode/bin
+install:
+	@echo "=== 安装 $(BINARY_NAME) ==="
+	@mkdir -p $(INSTALL_DIR)
+	@cargo build --release -p $(BINARY_NAME)
+	@cp target/release/$(BINARY_NAME) $(INSTALL_DIR)/
+	@chmod +x $(INSTALL_DIR)/$(BINARY_NAME)
+	@mkdir -p $(HOME)/.scode
+	@cp $(SOURCE_DIR)/.claude/scripts/env.sh $(HOME)/.scode/env.sh
+	@chmod +x $(HOME)/.scode/env.sh
+	@echo ""
+	@echo "安装完成！"
+	@echo "  二进制文件: $(INSTALL_DIR)/$(BINARY_NAME)"
+	@echo "  环境变量脚本: $(HOME)/.scode/env.sh"
+	@echo ""
+	@echo "添加到环境变量（选择其中一种方式）:"
+	@echo "  1. 运行: source ~/.scode/env.sh"
+	@echo "  2. 添加到 ~/.zshrc 或 ~/.bashrc:"
+	@echo "     echo 'source ~/.scode/env.sh' >> ~/.zshrc  # 或 ~/.bashrc"
+	@echo "     source ~/.zshrc  # 或 ~/.bashrc"
+	@echo ""
+	@echo "然后运行 'scode' 启动应用"
+
+# 卸载
+uninstall:
+	@echo "=== 卸载 $(BINARY_NAME) ==="
+	@rm -f $(INSTALL_DIR)/$(BINARY_NAME)
+	@rm -f $(HOME)/.scode/env.sh
+	@echo "已删除:"
+	@echo "  $(INSTALL_DIR)/$(BINARY_NAME)"
+	@echo "  $(HOME)/.scode/env.sh"
+
 # 清理
 clean:
 	@if [ -z "$(CARGO)" ]; then \
@@ -130,9 +196,16 @@ help:
 	@echo "  make fmt-fix         - AC-4: 格式化代码"
 	@echo "  make clippy          - AC-5: Clippy 检查"
 	@echo "  make test            - AC-6: 运行所有单元测试"
+	@echo "  make coverage        - 生成测试覆盖率报告（终端）"
+	@echo "  make coverage-html   - 生成测试覆盖率报告（HTML）"
+	@echo "  make coverage-xml    - 生成测试覆盖率报告（XML）"
 	@echo "  make verify-crates   - AC-7: 验证 crate 数量"
 	@echo "  make verify-version  - AC-8: 验证版本号"
 	@echo "  make verify-ci       - AC-9: 验证 CI 配置"
+	@echo ""
+	@echo "安装命令:"
+	@echo "  make install         - 安装到 ~/.scode/bin"
+	@echo "  make uninstall       - 卸载"
 	@echo ""
 	@echo "其他命令:"
 	@echo "  make clean           - 清理编译产物"
