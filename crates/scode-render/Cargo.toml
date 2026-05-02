@@ -11,6 +11,7 @@ scode-core = { workspace = true }
 scode-config = { workspace = true }
 scode-plugin = { workspace = true }
 syntect = { workspace = true }
+pulldown-cmark = { workspace = true }
 tracing = { workspace = true }
 
 [dev-dependencies]

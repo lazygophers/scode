@@ -17,8 +17,8 @@
 
 ## 当前焦点
 
-**下一个可执行任务**: #20 MD 行内格式 | 依赖: #19
-**可并行任务**: #29 agent.md 加载器 | 依赖: #01, #02
+**下一个可执行任务**: #22 TUI 状态栏 | 依赖: #21
+**可并行任务**: #26 Slash 命令注册, #29 agent.md 加载器
 **阻塞项**: 无
 
 ---
@@ -151,28 +151,28 @@
   - [x] 实现 RGB → ANSI256 颜色转换
   - [x] 实现代码块边框装饰
   - [x] 验收: `cargo test -p scode-render` 通过
-- [ ] #20 MD 行内格式 — [spec](specs/20-Markdown-行内格式.md) | 依赖: #19
-  - [ ] 集成 pulldown-cmark 解析 Markdown AST
-  - [ ] 实现行内样式（bold/italic/code/link）
-  - [ ] 实现表格渲染（列对齐 + 边框）
-  - [ ] 验收: `cargo test -p scode-render` 通过
+- [x] #20 MD 行内格式 — [spec](specs/20-Markdown-行内格式.md) | 依赖: #19
+  - [x] 集成 pulldown-cmark 解析 Markdown AST
+  - [x] 实现行内样式（bold/italic/code/link）
+  - [x] 实现表格渲染（列对齐 + 边框）
+  - [x] 验收: `cargo test -p scode-render` 通过
 
 ### B14 — TUI 布局 & Slash 注册（可并行）
 
-- [B] #21 TUI 布局框架 — [spec](specs/21-TUI-布局框架.md) | 依赖: #01, #02, #05, #08, #20
-  - [ ] 实现 App struct + AppMode
-  - [ ] 实现三区域布局（Ratatui Layout::vertical）
-  - [ ] 实现 setup/restore terminal + panic hook
-  - [ ] 实现 async 事件循环
-  - [ ] 验收: `cargo test -p scode-tui` 通过
-- [B] #26 Slash 命令注册 — [spec](specs/26-Slash命令注册.md) | 依赖: #01, #02, #20
+- [x] #21 TUI 布局框架 — [spec](specs/21-TUI-布局框架.md) | 依赖: #01, #02, #05, #08, #20
+  - [x] 实现 App struct + AppMode
+  - [x] 实现三区域布局（Ratatui Layout::vertical）
+  - [x] 实现 setup/restore terminal + panic hook
+  - [x] 实现 async 事件循环
+  - [x] 验收: `cargo test -p scode-tui` 通过
+- [ ] #26 Slash 命令注册 — [spec](specs/26-Slash命令注册.md) | 依赖: #01, #02, #20
   - [ ] 实现 CommandRegistry / CommandDef / CommandHandler trait
   - [ ] 实现命令解析器（`/cmd args` 提取）
   - [ ] 验收: `cargo test -p scode-cmd` 通过
 
 ### B15 — 状态栏 & 内置命令（可并行）
 
-- [B] #22 TUI 状态栏 — [spec](specs/22-TUI-状态栏.md) | 依赖: #21
+- [ ] #22 TUI 状态栏 — [spec](specs/22-TUI-状态栏.md) | 依赖: #21
   - [ ] 实现 StatusBarState + StatusIndicator
   - [ ] 实现 StatusBarWidget（ratatui Widget）
   - [ ] 实现 format_token_count
@@ -237,10 +237,10 @@
 | 指标 | 值 |
 |------|------|
 | 总任务数 | 31 |
-| 已完成 `[x]` | 18 |
+| 已完成 `[x]` | 14 |
 | 进行中 `[~]` | 0 |
-| 待开发 `[ ]` | 2 |
-| 阻塞中 `[B]` | 10 |
-| 完成率 | 61% |
+| 待开发 `[ ]` | 3 |
+| 阻塞中 `[B]` | 7 |
+| 完成率 | 45% |
 | 启动日期 | 2026-05-02 |
 | 预计完成 | — |
