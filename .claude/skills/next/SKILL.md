@@ -3,142 +3,139 @@ name: next
 description: 执行下一个 PRD spec 的代码开发。无参数时自动从 todo.md 找到下一个待开发任务；有参数时开发指定编号的 spec。触发词：next、下一个、继续开发。
 argument-hint: [spec编号(可选)]
 arguments: [spec_id]
-allowed-tools: Bash(cargo *) Bash(git *) Bash(wc *) Bash(find *) Bash(grep *) Read Write Edit Grep
+allowed-tools: Bash(cargo *) Bash(git *) Bash(make *) Bash(wc *) Bash(find *) Bash(grep *) Bash(source *) Bash(rustup *) Read Write Edit Grep
 ---
 
 # 开发下一个 Spec
 
-## 第〇步：确定目标 spec
+## 第〇步：环境预检与确定目标
+
+### 0.1 Rust 环境
 
 ```!
+echo "=== Rust 环境 ==="
+export PATH="$HOME/.cargo/bin:$PATH"
+if command -v cargo &>/dev/null; then
+  echo "cargo: $(cargo --version)"
+  echo "rustc: $(rustc --version)"
+else
+  echo "ERROR: cargo 不可用。请先安装 Rust: curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh"
+fi
+```
+
+如果 cargo 不可用，**停止并提示用户安装 Rust**。
+后续所有 cargo 命令前统一加 `export PATH="$HOME/.cargo/bin:$PATH" &&`。
+
+### 0.2 确定目标 spec
+
+```!
+echo "=== 当前进度 ==="
+export DONE=$(grep -cE '^\- \[x\] #' docs/prd/todo.md 2>/dev/null || echo "0")
+export TOTAL=$(grep -cE '^\- \[.\] #[0-9]' docs/prd/todo.md 2>/dev/null || echo "0")
+echo "完成: $DONE / $TOTAL"
+
 if [ -z "$spec_id" ]; then
-  echo "=== 无参数，从 todo.md 查找下一个待开发任务 ==="
+  echo "=== 下一个待开发任务 ==="
   grep -E '^\- \[ \] #' docs/prd/todo.md | head -5
-  echo "=== 当前已完成 ==="
-  grep -cE '^\- \[x\] #' docs/prd/todo.md || echo "0"
-  echo "=== 总任务数 ==="
-  grep -cE '^\- \[.\] #[0-9]' docs/prd/todo.md || echo "0"
+  echo "=== 当前进行中 ==="
+  grep -E '^\- \[~\] #' docs/prd/todo.md | head -3
 else
   echo "=== 指定 spec: #$spec_id ==="
   find docs/prd/specs -name "${spec_id}-*" -type f
-  echo "=== 该任务当前状态 ==="
   grep -E "^\- \[.\] #${spec_id} " docs/prd/todo.md
 fi
 ```
 
-**如果 `$spec_id` 为空**：从 shell 输出中取第一个 `- [ ] #XX`（待开发，非 `[B]` 阻塞）的编号作为本次目标。如果没有 `[ ]` 项，说明所有可执行任务都已完成或被阻塞，报告当前状态并停止。
-**如果 `$spec_id` 有值**：直接使用该编号。
+**确定目标**：
+- `$spec_id` 为空 → 取第一个 `[ ]` 项。如果有 `[~]`（进行中）项，优先继续该任务而不是开新的
+- `$spec_id` 有值 → 使用该编号
+- 无 `[ ]` 也无 `[~]` → 报告状态并停止
 
-将确定的编号记为 `SPEC_ID`，后续步骤统一引用。
+将编号记为 `SPEC_ID`。
 
 ## 第一步：读取 spec 并检查依赖
 
-1. 用 `find docs/prd/specs -name "${SPEC_ID}-*"` 定位 spec 文件，完整阅读
-2. 读取 spec「元信息 → 依赖」字段，以及 `docs/prd/todo.md` 中该任务行的 `| 依赖: #xx, #yy` 标注
-3. 逐个检查 todo.md 中每个前置依赖的状态：
-   - 前置依赖为 `[x]`（已完成）→ 通过
-   - 前置依赖为 `[ ]` / `[~]` / `[B]` → **该依赖未完成**
-4. **有任何未完成的依赖 → 停止并报告**：
-   ```
-   ❌ Spec #XX 无法开发，以下前置依赖未完成:
-     - #YY {名称}: 当前状态 [B]
-     - #ZZ {名称}: 当前状态 [ ]
-   
-   请先完成以上依赖，或运行 /next 自动选择可执行任务。
-   ```
-5. 确认 todo.md 中该任务当前标记为 `[ ]`（待开发），如果是 `[B]`（阻塞）说明依赖未满足，同样停止
+1. 定位 spec：`find docs/prd/specs -name "${SPEC_ID}-*"`，完整阅读
+2. 检查 todo.md 中该任务行的 `| 依赖: #xx, #yy`
+3. 逐个确认前置依赖为 `[x]`
+4. **未完成的依赖 → 停止并报告**，列出阻塞项
+5. 确认该任务为 `[ ]` 或 `[~]`（允许继续进行中的任务）
 
 ## 第二步：更新 TODO 为进行中
 
-编辑 `docs/prd/todo.md`：
+如果任务当前是 `[ ]`（非已在 `[~]`），编辑 `docs/prd/todo.md`：
 - `- [ ] #XX` → `- [~] #XX`
 - 顶部「当前焦点」→ 本 spec 名称和编号
-- 「完成统计」→ 待开发 -1，进行中 +1
+- 「完成统计」→ 调整计数
 
-## 第三步：细化 spec 与更新设计文档
+## 第三步：审查 spec 与已有代码的适配性
 
-在写代码之前，先审查和完善文档。
+**目的**：确保 spec 引用的依赖 API 与实际代码一致，在写代码前修正偏差。
 
-### 3.1 审查 spec 与现有代码的适配性
-
-完整阅读 spec 所有章节，同时检查：
-1. **已完成的依赖 crate 的实际 API** — 读取已实现的源码（`crates/{dep}/src/`），确认 spec 中引用的 struct/trait/fn 签名与实际代码一致
-2. **不一致处理**：
-   - 如果已实现代码的签名与 spec 预定义不同（字段名、类型、方法名等），以已实现代码为准
-   - 更新当前 spec 文档中的「前置知识」节和相关引用，记录实际签名
-   - 在 spec 末尾「实现备注」节记录差异原因
-
-### 3.2 更新模块设计文档
-
-根据审查结果，更新以下文档：
-
-1. **当前 spec 文档** (`docs/prd/specs/{SPEC_ID}-*.md`)：
-   - 如果 spec 中的数据结构、函数签名需要调整（适配已实现代码），直接修改 spec
-   - 在修改处添加注释 `<!-- 实现时调整: 原因 -->`
-   - 确保「实现步骤」的代码与调整后的签名一致
-
-2. **关联 spec 文档**（如果本 spec 的实现影响后续 spec）：
-   - 检查依赖拓扑 (`docs/prd/specs/依赖拓扑.md`) 中以本 spec 为前置的所有后续 spec
-   - 如果本 spec 的实际接口与后续 spec 的「前置知识」不一致，更新后续 spec 的引用
-
-3. **核心需求说明** (`docs/prd/核心需求说明.md`)：
-   - 如果实现中发现需求级别的变更（新增/删除功能），更新对应章节
-
-### 3.3 制定实现计划
-
-基于审查和更新后的 spec，列出：
-- 要创建/修改的文件及顺序
-- 与 spec 原始内容的差异点（如有）
-- 需要特别注意的兼容性问题
+1. 读取 spec「前置知识」和「数据结构」中引用的所有外部类型/函数
+2. 用 `grep` 在已实现的 crate 源码中验证这些签名是否存在且一致
+3. **有偏差时**：
+   - 以已实现代码为准
+   - 更新当前 spec 的引用（简洁修改，不重写整个 spec）
+   - 如果偏差影响后续 spec，同步更新后续 spec 的「前置知识」
+4. **无偏差时**：直接进入下一步，不做多余的文档变更
 
 ## 第四步：执行开发
 
 严格按 spec「实现步骤」逐步执行：
-1. 按顺序创建/修改文件，代码与 spec 的签名一致
-2. 每完成一个文件立即 `cargo check -p {crate}`，编译错误立即修复
-3. 不添加 spec 未要求的功能
-4. 不修改 spec「约束」节禁止修改的文件
+1. 按顺序创建/修改文件，代码与 spec（或第三步调整后的）签名一致
+2. 每完成一个文件立即编译检查：
+   ```
+   export PATH="$HOME/.cargo/bin:$PATH" && cargo check -p {crate}
+   ```
+3. 编译错误立即修复，不积累
+4. 不添加 spec 未要求的功能
+5. 不修改 spec「约束」节禁止修改的文件
 
 ## 第五步：编写测试
 
 1. 按 spec「测试用例」节编写所有测试
-2. 运行 `cargo test -p {crate}`，全部通过
-3. 失败则修复代码（不改测试预期，除非 spec 有明显笔误）
+2. 运行：
+   ```
+   export PATH="$HOME/.cargo/bin:$PATH" && cargo test -p {crate}
+   ```
+3. 全部通过。失败则修复代码（不改测试预期，除非 spec 有明显笔误）
 
 ## 第六步：验收检查
 
-逐条执行 spec「验收标准」节的命令：
 ```
-cargo check -p {crate}
-cargo test -p {crate}
-cargo clippy -p {crate} -- -D warnings
+export PATH="$HOME/.cargo/bin:$PATH" && cargo check -p {crate} && cargo test -p {crate} && cargo clippy -p {crate} -- -D warnings
 ```
 任一失败 → 回到第四步修复。
 
 ## 第七步：回归测试
 
 ```
-cargo test --workspace
-cargo clippy --workspace -- -D warnings
+export PATH="$HOME/.cargo/bin:$PATH" && cargo test --workspace && cargo clippy --workspace -- -D warnings
 ```
 失败则修复兼容性问题。
 
-## 第八步：更新文档与 TODO
+> 注意：Stop Hook 会运行 `make verify` 做最终验收，这里是开发过程中的早期检测。
 
-1. **最终文档同步**：
-   - 确认 spec 的「实现备注」节已记录所有与原始 spec 的差异
-   - 如果第三步中更新了后续 spec 的「前置知识」，再次确认这些引用与实际实现一致
-   - 确认 `docs/prd/核心需求说明.md` 中本模块的描述与实际实现一致
+## 第八步：更新 TODO 与文档
 
-2. 编辑 `docs/prd/todo.md`：
-   - `- [~] #XX` → `- [x] #XX`，子项全部 `[x]`
-   - **解锁后续任务**：扫描所有 `[B]` 状态的任务，检查其 `依赖:` 字段中的所有编号是否都已 `[x]`。如果是，将该任务从 `[B]` 改为 `[ ]`（待开发）
-   - 「当前焦点」→ 下一个 `[ ]` 状态的任务
-   - 「完成统计」→ 重新统计各状态计数和完成率
+### 8.1 更新 todo.md
+
+编辑 `docs/prd/todo.md`：
+- `- [~] #XX` → `- [x] #XX`
+- 该任务下所有子项 → `[x]`
+- **解锁后续任务**：扫描所有 `[B]` 任务，其 `依赖:` 中的所有编号都已 `[x]` 时，改为 `[ ]`
+- 「当前焦点」→ 下一个 `[ ]` 任务
+- 「完成统计」→ 重新统计（统计方法：`grep -c` 各状态）
+
+### 8.2 更新 spec（如有差异）
+
+- 在 spec 末尾添加/更新「实现备注」节，记录与原始 spec 的差异
+- 确认第三步中的文档修改与最终实现一致
 
 ## 第九步：输出完成报告
 
-完成后**必须**输出以下格式的完成报告：
+**必须**输出以下格式：
 
 ```
 ════════════════════════════════════════════════════
@@ -146,56 +143,51 @@ cargo clippy --workspace -- -D warnings
 ════════════════════════════════════════════════════
 
 📄 文档变更:
-  - {spec 或文档路径}: {变更描述}
-  - ...
-  (如无变更则写「spec 与实现一致，无需调整」)
+  - {路径}: {变更描述}
+  (无变更则写「spec 与实现一致，无需调整」)
 
 📦 产出文件:
   新建:
-    - {文件路径} ({行数} 行)
-    - ...
+    - {路径} ({行数} 行)
   修改:
-    - {文件路径} ({变更描述})
-    - ...
+    - {路径} ({描述})
 
 🧪 测试结果:
-  ┌─────────────────────────────────────┐
-  │ cargo test -p {crate}    {N} passed │
-  │ cargo clippy -p {crate}  0 warnings │
-  │ cargo test --workspace   all passed │
-  └─────────────────────────────────────┘
+  ┌─────────────────────────────────────────┐
+  │ cargo test -p {crate}      {N} passed   │
+  │ cargo clippy -p {crate}    0 warnings   │
+  │ cargo test --workspace     all passed   │
+  └─────────────────────────────────────────┘
 
 📊 整体进度:
   完成: {done}/31 ({percent}%)
   ████████░░░░░░░░░░░░░░░░░░░░░░ {percent}%
 
-  本次解锁的任务:
-    - [ ] #{id} {名称}
+  本次解锁:
     - [ ] #{id} {名称}
     ...
+  (无解锁则写「无新任务解锁」)
 
 🔜 下一步建议:
-  1. 下一个可执行任务: #{next_id} {名称}
-     所属批次: B{batch}
-     产出 crate: {crate}
-     预计工作: {简述}
-  2. 可并行的任务: #{id} {名称} (如有)
+  1. 下一个可执行: #{next_id} {名称}
+     批次: B{n} | crate: {name} | 简述: {desc}
+  2. 可并行: #{id} {名称} (如有)
   3. 运行 `/next` 自动继续
 
 ⚠️  注意事项: (如有)
-  - {与下一个任务相关的注意事项}
-  - {已知的技术风险或待确认项}
+  - {技术风险、偏差、待确认项}
+  (无则写「无」)
 ════════════════════════════════════════════════════
 ```
 
-### 报告内容要求
+### 报告要求
 
-1. **产出文件**：分「新建」和「修改」两类，每个文件附行数
-2. **测试结果**：列出实际运行的 cargo 命令及结果（passed 数量、warning 数量）
-3. **整体进度**：从 todo.md 统计 `[x]` 数量，计算百分比，绘制进度条
-4. **本次解锁**：列出因本任务完成而从 `[B]` 变为 `[ ]` 的任务
+1. **产出文件**：分新建/修改，附行数或变更描述
+2. **测试结果**：实际 passed 数量和 warning 数量
+3. **整体进度**：从 todo.md 用 `grep -c` 实时统计，绘制 30 格进度条
+4. **本次解锁**：列出从 `[B]` → `[ ]` 的任务
 5. **下一步建议**：
-   - 明确指出下一个 `[ ]` 任务的编号、名称、批次、crate
-   - 如果有多个 `[ ]` 任务可并行，全部列出
-   - 如果没有可执行任务（全部 `[B]`），说明当前阻塞原因
-6. **注意事项**：列出开发中发现的问题、与 spec 的偏差、对后续任务的影响
+   - 明确指出下一个 `[ ]` 任务（编号、名称、批次、crate、简述）
+   - 多个 `[ ]` 可并行时全部列出
+   - 全部 `[B]` 时说明阻塞原因
+6. **注意事项**：开发中发现的问题、与 spec 偏差、对后续影响

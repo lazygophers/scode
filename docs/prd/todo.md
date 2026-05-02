@@ -72,7 +72,7 @@
   - [x] 定义 PluginType, PluginMetadata, HealthStatus, StreamEvent 等类型
   - [ ] 定义 Message, ContentBlock, Role 基础消息类型
   - [ ] 验收: `cargo check -p scode-plugin` 通过
-- [ ] #07 插件注册表 — [spec](specs/07-插件注册表.md) | 依赖: #01, #02, #03, #06
+^- [~] #07 插件注册表 — [spec](specs/07-插件注册表.md) | 依赖: #01, #02, #03, #06
   - [ ] 实现 PluginRegistry（注册、查找、过滤）
   - [ ] 实现 object-safe wrapper trait（LlmProviderPlugin 等）
   - [ ] 实现依赖拓扑排序（petgraph）

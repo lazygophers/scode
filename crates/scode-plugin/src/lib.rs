@@ -4,7 +4,9 @@
 //!
 //! - [`types`] - 插件元数据、消息、流式事件、工具、渲染等类型
 //! - [`traits`] - Plugin、LlmProvider、ToolProvider、Renderer trait
+//! - [`registry`] - 插件注册表与生命周期管理
 
+pub mod registry;
 pub mod traits;
 pub mod types;
 
@@ -26,3 +28,9 @@ pub use types::{RenderedLine, StyledSpan, TextStyle};
 
 // Traits
 pub use traits::{LlmProvider, Plugin, Renderer, ToolProvider};
+
+// Registry
+pub use registry::{
+    LlmProviderPlugin, PluginEntry, PluginInstance, PluginRegistry, PluginState, RendererPlugin,
+    ToolProviderPlugin,
+};

@@ -71,6 +71,9 @@ rust-i18n = "3.0"
 # Config
 directories = "5.0"
 
+# Graph algorithms (for plugin dependency resolution)
+petgraph = "0.7"
+
 [profile.release]
 lto = true
 codegen-units = 1
