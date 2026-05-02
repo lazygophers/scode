@@ -1,4 +1,4 @@
-.PHONY: all check test fmt clippy clean
+.PHONY: all check test fmt clippy clean help
 
 # 默认目标：运行所有验收检查
 all: check test fmt clippy
@@ -31,6 +31,11 @@ check-all:
 fmt:
 	@echo "=== AC-4: 代码格式检查 ==="
 	cargo fmt --all -- --check
+
+# AC-4: 代码格式化
+fmt-fix:
+	@echo "=== AC-4: 代码格式化 ==="
+	cargo fmt --all
 
 # AC-5: Clippy 检查
 clippy:
@@ -68,3 +73,25 @@ verify: all verify-crates verify-version verify-ci
 # 清理
 clean:
 	cargo clean
+
+# 显示帮助信息
+help:
+	@echo "scode Makefile 命令:"
+	@echo ""
+	@echo "验证命令:"
+	@echo "  make verify          - 完整验收（所有 AC 检查）"
+	@echo "  make quick           - 快速验收（编译 + 格式）"
+	@echo "  make check           - AC-1: workspace 编译"
+	@echo "  make run             - AC-2: 运行二进制"
+	@echo "  make check-all       - AC-3: 所有 crate 独立 check"
+	@echo "  make fmt             - AC-4: 格式检查"
+	@echo "  make fmt-fix         - AC-4: 格式化代码"
+	@echo "  make clippy          - AC-5: Clippy 检查"
+	@echo "  make test            - AC-6: 测试"
+	@echo "  make verify-crates   - AC-7: 验证 crate 数量"
+	@echo "  make verify-version  - AC-8: 验证版本号"
+	@echo "  make verify-ci       - AC-9: 验证 CI 配置"
+	@echo ""
+	@echo "其他命令:"
+	@echo "  make clean           - 清理编译产物"
+	@echo "  make help            - 显示此帮助信息"
