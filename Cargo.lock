@@ -1604,9 +1604,11 @@ version = "0.0.1"
 dependencies = [
  "anyhow",
  "async-trait",
+ "chrono",
  "rand",
  "scode-config",
  "scode-core",
+ "scode-plugin",
  "serde",
  "serde_json",
  "thiserror 2.0.18",
@@ -1614,6 +1616,7 @@ dependencies = [
  "tokio",
  "tokio-util",
  "tracing",
+ "uuid",
 ]
 
 [[package]]

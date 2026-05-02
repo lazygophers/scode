@@ -17,7 +17,7 @@
 
 ## 当前焦点
 
-**下一个可执行任务**: #12 token 计数 | 依赖: #01, #02, #06, #08, #09
+**下一个可执行任务**: #15 Anthropic HTTP 客户端 | 依赖: #01, #02, #03, #06, #11, #13, #14
 **阻塞项**: 无
 
 ---
@@ -94,15 +94,15 @@
 
 ### B7 — 消息模型 & Token & 重试（可并行）
 
-^- [~] #10 消息模型 — [spec](specs/10-消息模型.md) | 依赖: #01, #02, #06, #08, #09
+^- [x] #10 消息模型 — [spec](specs/10-消息模型.md) | 依赖: #01, #02, #06, #08, #09
   - [x] 扩展 Message（添加 id/timestamp/metadata）
   - [x] 实现便捷构造方法（user/assistant/system/tool_result）
   - [x] 实现 Conversation struct
-  - [ ] 验收: `cargo test -p scode-core` 通过
-- [ ] #12 token 计数 — [spec](specs/12-token计数.md) | 依赖: #01, #02, #06, #08, #09
-  - [ ] 定义 TokenCounter trait
-  - [ ] 实现 EstimateCounter（chars/4 启发式）
-  - [ ] 验收: `cargo test -p scode-llm` 通过
+  - [x] 验收: `cargo test -p scode-plugin` 通过
+^- [x] #12 token 计数 — [spec](specs/12-token计数.md) | 依赖: #01, #02, #06, #08, #09
+  - [x] 定义 TokenCounter trait
+  - [x] 实现 EstimateCounter（chars/4 启发式）
+  - [x] 验收: `cargo test -p scode-llm` 通过（注：已移至 scode-plugin 与 #11 合并）
 - [x] #14 重试机制 — [spec](specs/14-重试机制.md) | 依赖: #01, #02, #03, #08
   - [x] 实现 RetryPolicy（指数退避 + jitter）
   - [x] 实现 RetryExecutor（async + cancellation）
@@ -111,19 +111,19 @@
 
 ### B8 — 上下文 & 滑动窗口（可并行）
 
-- [B] #11 上下文组装 — [spec](specs/11-上下文组装.md) | 依赖: #01, #02, #06, #10, #12
-  - [ ] 实现 ContextAssembler（builder 模式）
-  - [ ] 实现 system prompt 合并逻辑
-  - [ ] 验收: `cargo test -p scode-core` 通过
-- [B] #13 滑动窗口 — [spec](specs/13-滑动窗口.md) | 依赖: #01, #02, #03, #06, #10, #12
-  - [ ] 定义 ContextTruncator trait
-  - [ ] 实现 SlidingWindowStrategy（消息数 + token 双重裁剪）
-  - [ ] 实现工具调用对成对处理
-  - [ ] 验收: `cargo test -p scode-llm` 通过
+^- [x] #11 上下文组装 — [spec](specs/11-上下文组装.md) | 依赖: #01, #02, #06, #10, #12
+  - [x] 实现 ContextAssembler（builder 模式）
+  - [x] 实现 system prompt 合并逻辑
+  - [x] 验收: `cargo test -p scode-plugin` 通过（注：实现位置调整为 scode-plugin 以避免循环依赖）
+^- [x] #13 滑动窗口 — [spec](specs/13-滑动窗口.md) | 依赖: #01, #02, #03, #06, #10, #12
+  - [x] 定义 ContextTruncator trait
+  - [x] 实现 SlidingWindowStrategy（消息数 + token 双重裁剪）
+  - [x] 实现工具调用对成对处理
+  - [x] 验收: `cargo test -p scode-llm` 通过
 
 ### B9~B12 — Anthropic Provider（串行）
 
-- [B] #15 Anthropic HTTP 客户端 — [spec](specs/15-Anthropic-HTTP客户端.md) | 依赖: #01, #02, #03, #06, #11, #13, #14
+- [ ] #15 Anthropic HTTP 客户端 — [spec](specs/15-Anthropic-HTTP客户端.md) | 依赖: #01, #02, #03, #06, #11, #13, #14
   - [ ] 实现 AnthropicClient（reqwest）
   - [ ] 实现 Message → Anthropic API 格式转换
   - [ ] 实现错误响应解析
@@ -236,10 +236,10 @@
 | 指标 | 值 |
 |------|------|
 | 总任务数 | 31 |
-| 已完成 `[x]` | 8 |
+| 已完成 `[x]` | 13 |
 | 进行中 `[~]` | 0 |
-| 待开发 `[ ]` | 2 |
-| 阻塞中 `[B]` | 22 |
-| 完成率 | 26% |
+| 待开发 `[ ]` | 1 |
+| 阻塞中 `[B]` | 17 |
+| 完成率 | 42% |
 | 启动日期 | 2026-05-02 |
 | 预计完成 | — |

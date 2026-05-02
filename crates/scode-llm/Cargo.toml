@@ -19,6 +19,9 @@ rand.workspace = true
 tokio-util.workspace = true
 scode-core.workspace = true
 scode-config.workspace = true
+scode-plugin.workspace = true
 
 [dev-dependencies]
 tokio = { workspace = true, features = ["full", "test-util"] }
+uuid.workspace = true
+chrono.workspace = true

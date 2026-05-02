@@ -7,6 +7,7 @@
 //! - [`registry`] - 插件注册表与生命周期管理
 //! - [`tool_schema`] - ToolUse 统一协议（结构化工具参数 schema）
 
+pub mod context;
 pub mod registry;
 pub mod tool_schema;
 pub mod traits;
@@ -18,6 +19,12 @@ pub mod types;
 
 // Plugin type
 pub use types::{ContentBlock, HealthStatus, Message, ModelInfo, PluginMetadata, PluginType, Role};
+
+// Context assembly
+pub use context::{
+    AssembledContext, ContextAssembler, EstimateCounter, TokenCounter, IMAGE_ESTIMATE_TOKENS,
+    MESSAGE_OVERHEAD_TOKENS, TOOL_CALL_OVERHEAD_TOKENS,
+};
 
 // LLM types
 pub use types::{ChatOptions, StreamEvent};
