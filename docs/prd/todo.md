@@ -17,7 +17,7 @@
 
 ## 当前焦点
 
-**下一个可执行任务**: #08 消息总线 | 依赖: #01, #02, #07
+**下一个可执行任务**: #09 ToolUse 协议 | 依赖: #01, #02, #07
 **阻塞项**: 无
 
 ---
@@ -81,11 +81,11 @@
 
 ### B6 — 消息总线 & ToolUse
 
-^- [ ] #08 消息总线 — [spec](specs/08-消息总线.md) | 依赖: #01, #02, #07
-  - [ ] 定义 BusEvent 枚举（12 种事件）
-  - [ ] 实现 MessageBus（tokio broadcast）
-  - [ ] 实现 BusReceiver（lagged 恢复）
-  - [ ] 验收: `cargo test -p scode-core` 通过
+^- [x] #08 消息总线 — [spec](specs/08-消息总线.md) | 依赖: #01, #02, #07
+  - [x] 定义 BusEvent 枚举（12 种事件）
+  - [x] 实现 MessageBus（tokio broadcast）
+  - [x] 实现 BusReceiver（lagged 恢复）
+  - [x] 验收: `cargo test -p scode-core` 通过
 ^- [ ] #09 ToolUse 协议 — [spec](specs/09-ToolUse协议.md) | 依赖: #01, #02, #07
   - [ ] 定义 ParamType / ToolParameter / RichToolDefinition / RichToolResult
   - [ ] 实现 to_json_schema / from_json_schema
@@ -103,7 +103,7 @@
   - [ ] 定义 TokenCounter trait
   - [ ] 实现 EstimateCounter（chars/4 启发式）
   - [ ] 验收: `cargo test -p scode-llm` 通过
-- [B] #14 重试机制 — [spec](specs/14-重试机制.md) | 依赖: #01, #02, #03, #08
+- [ ] #14 重试机制 — [spec](specs/14-重试机制.md) | 依赖: #01, #02, #03, #08
   - [ ] 实现 RetryPolicy（指数退避 + jitter）
   - [ ] 实现 RetryExecutor（async + cancellation）
   - [ ] 实现 is_retryable 错误判断
