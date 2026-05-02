@@ -1,10 +1,9 @@
 [package]
 name = "scode-i18n"
-version = "0.0.1"
+version.workspace = true
 edition.workspace = true
-license.workspace = true
-repository.workspace = true
-description = "Internationalization support"
 
 [dependencies]
-rust-i18n.workspace = true
+scode-core = { path = "../scode-core" }
+serde_yaml.workspace = true
+directories.workspace = true

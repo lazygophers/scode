@@ -148,7 +148,7 @@ impl Default for LogLevel {
 // ──────────────────────────────────────────
 
 /// 单个 LLM Provider 的配置
-#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Default)]
 #[serde(default)]
 pub struct ProviderConfig {
     /// API 密钥（可含 ${ENV_VAR} 占位符，替换在 spec 04 处理）
@@ -161,17 +161,6 @@ pub struct ProviderConfig {
     /// 单次响应最大 token 数
     #[serde(skip_serializing_if = "Option::is_none")]
     pub max_tokens: Option<u32>,
-}
-
-impl Default for ProviderConfig {
-    fn default() -> Self {
-        Self {
-            api_key: String::new(),
-            base_url: None,
-            models: vec![],
-            max_tokens: None,
-        }
-    }
 }
 
 // ──────────────────────────────────────────
@@ -302,5 +291,153 @@ impl Default for KeybindingsConfig {
             scroll_up: "PgUp".to_string(),
             scroll_down: "PgDn".to_string(),
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn test_deserialize_full_yaml() {
+        let yaml = r#"
+general:
+  default_model: "claude-sonnet-4-6"
+  theme: dark
+  language: "en-US"
+  log_level: debug
+providers:
+  anthropic:
+    api_key: "sk-ant-test"
+    base_url: "https://api.anthropic.com"
+    models: ["claude-sonnet-4-6", "claude-haiku-4-5"]
+    max_tokens: 8192
+context:
+  max_tokens: 200000
+  strategy: sliding_window
+  history_size: 50
+retry:
+  max_attempts: 5
+  initial_delay_ms: 500
+  max_delay_ms: 30000
+  backoff_multiplier: 1.5
+plugins:
+  enabled: ["plugin1", "plugin2"]
+  disabled: ["plugin3"]
+  plugin_dir: "/custom/plugins"
+keybindings:
+  send: "Return"
+  cancel: "Esc"
+  exit: "Ctrl+Q"
+  scroll_up: "Up"
+  scroll_down: "Down"
+"#;
+        let config = ScodeConfig::from_yaml_str(yaml).unwrap();
+        assert_eq!(config.general.default_model, "claude-sonnet-4-6");
+        assert_eq!(config.general.theme, Theme::Dark);
+        assert_eq!(config.general.language, "en-US");
+        assert_eq!(config.general.log_level, LogLevel::Debug);
+        assert_eq!(config.providers.len(), 1);
+        assert_eq!(config.providers["anthropic"].api_key, "sk-ant-test");
+        assert_eq!(
+            config.providers["anthropic"].base_url,
+            Some("https://api.anthropic.com".to_string())
+        );
+        assert_eq!(config.context.max_tokens, 200000);
+        assert_eq!(config.context.strategy, ContextStrategy::SlidingWindow);
+        assert_eq!(config.retry.max_attempts, 5);
+        assert_eq!(config.retry.initial_delay_ms, 500);
+        assert_eq!(config.plugins.enabled.len(), 2);
+        assert_eq!(config.keybindings.send, "Return");
+    }
+
+    #[test]
+    fn test_missing_optional_fields_use_defaults() {
+        let yaml = r#"
+general:
+  default_model: "gpt-4"
+"#;
+        let config = ScodeConfig::from_yaml_str(yaml).unwrap();
+        assert_eq!(config.general.default_model, "gpt-4");
+        // 其余字段应等于默认值
+        assert_eq!(config.general.theme, Theme::Dark);
+        assert_eq!(config.general.language, "zh-CN");
+        assert_eq!(config.general.log_level, LogLevel::Info);
+        assert_eq!(config.context.max_tokens, 200000);
+        assert_eq!(config.retry.max_attempts, 10);
+    }
+
+    #[test]
+    fn test_empty_yaml_returns_default() {
+        let config = ScodeConfig::from_yaml_str("{}").unwrap();
+        let default = ScodeConfig::default();
+        assert_eq!(config, default);
+    }
+
+    #[test]
+    fn test_invalid_enum_value_errors() {
+        let yaml = r#"
+general:
+  default_model: "test"
+  theme: rainbow
+"#;
+        let result = ScodeConfig::from_yaml_str(yaml);
+        assert!(result.is_err());
+        let err = result.unwrap_err();
+        let err_msg = format!("{err}");
+        assert!(err_msg.contains("config error"));
+    }
+
+    #[test]
+    fn test_invalid_context_strategy_errors() {
+        let yaml = r#"
+context:
+  strategy: random
+"#;
+        let result = ScodeConfig::from_yaml_str(yaml);
+        assert!(result.is_err());
+    }
+
+    #[test]
+    fn test_serialize_deserialize_roundtrip() {
+        let original = ScodeConfig::default();
+        let yaml = original.to_yaml_str().unwrap();
+        let deserialized = ScodeConfig::from_yaml_str(&yaml).unwrap();
+        assert_eq!(original, deserialized);
+    }
+
+    #[test]
+    fn test_default_values_are_reasonable() {
+        let config = ScodeConfig::default();
+        // 检查关键默认值
+        assert_eq!(config.general.default_model, "claude-sonnet-4-6");
+        assert_eq!(config.general.theme, Theme::Dark);
+        assert_eq!(config.general.language, "zh-CN");
+        assert_eq!(config.general.log_level, LogLevel::Info);
+        assert_eq!(config.context.max_tokens, 200_000);
+        assert_eq!(config.context.strategy, ContextStrategy::SlidingWindow);
+        assert_eq!(config.context.history_size, 50);
+        assert_eq!(config.retry.max_attempts, 10);
+        assert_eq!(config.retry.initial_delay_ms, 1000);
+        assert_eq!(config.retry.max_delay_ms, 60_000);
+        assert_eq!(config.retry.backoff_multiplier, 2.0);
+        // providers 应包含 anthropic 和 openai
+        assert!(config.providers.contains_key("anthropic"));
+        assert!(config.providers.contains_key("openai"));
+        assert_eq!(
+            config.providers["anthropic"].api_key,
+            "${ANTHROPIC_API_KEY}"
+        );
+    }
+
+    #[test]
+    fn test_invalid_log_level_errors() {
+        let yaml = r#"
+general:
+  default_model: "test"
+  log_level: verbose
+"#;
+        let result = ScodeConfig::from_yaml_str(yaml);
+        assert!(result.is_err());
     }
 }

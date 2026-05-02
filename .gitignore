@@ -22,12 +22,6 @@
 # 调试
 *.log
 
-# scode 数据目录（不应在源码中）
-.scode/
-
-# lazygophers
-.lazygophers/
-
 # 测试覆盖率报告
 coverage/
 *.profraw

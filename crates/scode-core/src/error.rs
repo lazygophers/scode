@@ -223,10 +223,7 @@ mod tests {
     #[test]
     fn test_plugin_error_display() {
         let err = ScodeError::plugin("git-diff", "binary not found");
-        assert_eq!(
-            err.to_string(),
-            "plugin error: [git-diff] binary not found"
-        );
+        assert_eq!(err.to_string(), "plugin error: [git-diff] binary not found");
     }
 
     #[test]
@@ -342,7 +339,10 @@ mod tests {
     #[test]
     fn test_result_ok() {
         let result: crate::Result<i32> = Ok(42);
-        assert_eq!(result.unwrap(), 42);
+        assert!(result.is_ok());
+        if let Ok(v) = result {
+            assert_eq!(v, 42);
+        }
     }
 
     #[test]
@@ -368,7 +368,6 @@ mod tests {
 
     #[test]
     fn test_error_is_send_sync() {
-        fn assert_send_sync<T: Send + Sync>() {}
         // ScodeError 不自动满足 Sync（因为 Box<dyn Error + Send + Sync>），
         // 但 Send 是满足的。此处仅验证 Send。
         fn assert_send<T: Send>() {}

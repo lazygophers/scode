@@ -1,0 +1,48 @@
+app:
+  name: "scode"
+  version: "Version {version}"
+tui:
+  status_bar:
+    model: "Model"
+    tokens: "Tokens"
+    retrying: "Retrying ({attempt}/{max})"
+  input:
+    placeholder: "Type a message... (Enter to send)"
+    multiline_hint: "Shift+Enter for newline"
+  messages:
+    welcome: "Welcome to scode! Type /help for help."
+    thinking: "Thinking..."
+    cancelled: "Generation cancelled"
+cmd:
+  help:
+    title: "Available Commands"
+    description: "Type /help for help"
+  clear:
+    done: "Conversation cleared"
+  model:
+    current: "Current model: {model}"
+    switched: "Switched to model: {model}"
+    not_found: "Model not found: {model}"
+  config:
+    saved: "Configuration saved"
+    cancelled: "Configuration edit cancelled"
+  plugins:
+    title: "Loaded Plugins"
+    none: "No plugins loaded"
+    item: "  {name} v{version} ({type})"
+  version:
+    info: "scode {version}"
+  lang:
+    switched: "Language switched to: {lang}"
+    not_found: "Unsupported language: {lang}"
+error:
+  config_not_found: "Configuration file not found: {path}"
+  config_parse: "Configuration parse error: {detail}"
+  provider_not_found: "Provider not found: {name}"
+  network: "Network error: {detail}"
+  api: "API error ({status}): {detail}"
+  retry_exhausted: "Retries exhausted ({attempts} attempts)"
+plugin:
+  loaded: "Plugin loaded: {name} v{version}"
+  failed: "Plugin load failed: {name} - {error}"
+  not_found: "Plugin not found: {name}"

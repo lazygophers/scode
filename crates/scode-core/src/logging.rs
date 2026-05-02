@@ -1,13 +1,6 @@
-use std::path::Path;
 use std::fs::OpenOptions;
-use std::io::Write;
-use tracing_subscriber::{
-    fmt,
-    layer::SubscriberExt,
-    util::SubscriberInitExt,
-    EnvFilter,
-};
-use tracing_appender::non_blocking::WorkerGuard;
+use std::path::Path;
+use tracing_subscriber::{fmt, layer::SubscriberExt, util::SubscriberInitExt, EnvFilter};
 
 use crate::error::ScodeError;
 
@@ -91,7 +84,7 @@ fn clean_old_logs(log_dir: &Path, current_log_file: &str, retain_days: u64) -> c
     })?;
 
     for entry in entries {
-        let entry = entry.map_err(|e| ScodeError::io("failed to read log entry"))?;
+        let entry = entry.map_err(|_e| ScodeError::io("failed to read log entry"))?;
         let path = entry.path();
 
         // 只处理文件（跳过子目录）
@@ -120,11 +113,7 @@ fn clean_old_logs(log_dir: &Path, current_log_file: &str, retain_days: u64) -> c
                 if age > duration_threshold {
                     // 删除旧日志文件
                     std::fs::remove_file(&path).map_err(|e| {
-                        ScodeError::io_with_path(
-                            "failed to remove old log file",
-                            path.clone(),
-                            e,
-                        )
+                        ScodeError::io_with_path("failed to remove old log file", path.clone(), e)
                     })?;
                 }
             }
@@ -154,11 +143,7 @@ fn clean_old_logs(log_dir: &Path, current_log_file: &str, retain_days: u64) -> c
 pub fn init_logging(log_dir: &Path, level: &str) -> crate::Result<()> {
     // 1. 确保日志目录存在
     std::fs::create_dir_all(log_dir).map_err(|e| {
-        ScodeError::io_with_path(
-            "failed to create log directory",
-            log_dir.to_path_buf(),
-            e,
-        )
+        ScodeError::io_with_path("failed to create log directory", log_dir.to_path_buf(), e)
     })?;
 
     // 2. 解析日志级别
@@ -216,43 +201,6 @@ pub fn init_logging(log_dir: &Path, level: &str) -> crate::Result<()> {
     tracing::info!(
         log_dir = %log_dir.display(),
         log_file = %log_filename,
-        level = %level_str,
-        "logging initialized"
-    );
-
-    Ok(())
-}
-
-    // 4. 构建 subscriber
-    let env_filter = EnvFilter::new(&level_str);
-
-    let file_layer = fmt::layer()
-        .with_writer(file_appender)
-        .with_ansi(false)
-        .with_target(true)
-        .with_thread_ids(true)
-        .with_file(true)
-        .with_line_number(true);
-
-    let registry = tracing_subscriber::registry()
-        .with(env_filter)
-        .with(file_layer);
-
-    // 5. debug/trace 时额外输出到 stderr
-    let is_verbose = matches!(level_str.as_str(), "debug" | "trace");
-    if is_verbose {
-        let stderr_layer = fmt::layer()
-            .with_writer(std::io::stderr)
-            .with_ansi(true)
-            .with_target(true);
-
-        registry.with(stderr_layer).init();
-    } else {
-        registry.init();
-    }
-
-    tracing::info!(
-        log_dir = %log_dir.display(),
         level = %level_str,
         "logging initialized"
     );

@@ -10,5 +10,7 @@ description = "Configuration data model for scode"
 scode-core = { workspace = true }
 serde = { workspace = true }
 serde_yaml = { workspace = true }
+directories = "5.0"
 
 [dev-dependencies]
+tempfile = "3.20.0"

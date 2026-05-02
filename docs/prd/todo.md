@@ -17,7 +17,7 @@
 
 ## 当前焦点
 
-**进行中任务**: #03 配置模型
+**下一个可执行任务**: #06 插件 trait
 **阻塞项**: 无
 
 ---
@@ -45,29 +45,29 @@
 
 ### B3 — 配置系统
 
-- [~] #03 配置模型 — [spec](specs/03-配置模型.md) | 依赖: #01, #02
-  - [ ] 定义所有配置 struct（ScodeConfig, GeneralConfig, ProviderConfig 等）
-  - [ ] 实现 Default、from_yaml_str、to_yaml_str
+- [x] #03 配置模型 — [spec](specs/03-配置模型.md) | 依赖: #01, #02
+  - [x] 定义所有配置 struct（ScodeConfig, GeneralConfig, ProviderConfig 等）
+  - [x] 实现 Default、from_yaml_str、to_yaml_str
   - [ ] 验收: `cargo test -p scode-config` 通过
-- [B] #04 配置加载 — [spec](specs/04-配置加载.md) | 依赖: #01, #02, #03
-  - [ ] 实现 ConfigLoader（分层加载）
-  - [ ] 实现 expand_env_vars（`${VAR}` 和 `${VAR:-default}`）
-  - [ ] 实现 merge_yaml_values（深度合并）
-  - [ ] 实现 find_project_config（向上查找）
-  - [ ] 验收: `cargo test -p scode-config` 通过
+- [x] #04 配置加载 — [spec](specs/04-配置加载.md) | 依赖: #01, #02, #03
+  - [x] 实现 ConfigLoader（分层加载）
+  - [x] 实现 expand_env_vars（`${VAR}` 和 `${VAR:-default}`）
+  - [x] 实现 merge_yaml_values（深度合并）
+  - [x] 实现 find_project_config（向上查找）
+  - [x] 验收: `cargo test -p scode-config` 通过
 
 ### B4 — i18n
 
-- [B] #05 i18n 框架 — [spec](specs/05-i18n框架.md) | 依赖: #01, #02, #04
-  - [ ] 实现 I18n struct + OnceLock 全局单例
-  - [ ] 实现 t! 宏（无参 + 插值）
-  - [ ] 编写 zh-CN.yaml 和 en.yaml 翻译文件
-  - [ ] 实现 YAML 嵌套展平为点分键
-  - [ ] 验收: `cargo test -p scode-i18n` 通过
+- [x] #05 i18n 框架 — [spec](specs/05-i18n框架.md) | 依赖: #01, #02, #04
+  - [x] 实现 I18n struct + OnceLock 全局单例
+  - [x] 实现 t! 宏（无参 + 插值）
+  - [x] 编写 zh-CN.yaml 和 en.yaml 翻译文件
+  - [x] 实现 YAML 嵌套展平为点分键
+  - [x] 验收: `cargo test -p scode-i18n` 通过
 
 ### B5 — 插件系统
 
-- [B] #06 插件 trait — [spec](specs/06-插件trait.md) | 依赖: #01, #02, #03
+- [ ] #06 插件 trait — [spec](specs/06-插件trait.md) | 依赖: #01, #02, #03
   - [ ] 定义 Plugin / LlmProvider / ToolProvider / Renderer trait
   - [ ] 定义 PluginType, PluginMetadata, HealthStatus, StreamEvent 等类型
   - [ ] 定义 Message, ContentBlock, Role 基础消息类型
@@ -236,10 +236,10 @@
 | 指标 | 值 |
 |------|------|
 | 总任务数 | 31 |
-| 已完成 `[x]` | 1 |
+| 已完成 `[x]` | 3 |
 | 进行中 `[~]` | 0 |
-| 待开发 `[ ]` | 1 |
-| 阻塞中 `[B]` | 29 |
-| 完成率 | 3% |
+| 待开发 `[ ]` | 2 |
+| 阻塞中 `[B]` | 26 |
+| 完成率 | 10% |
 | 启动日期 | 2026-05-02 |
 | 预计完成 | — |

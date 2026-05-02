@@ -1,0 +1,48 @@
+app:
+  name: "scode"
+  version: "版本 {version}"
+tui:
+  status_bar:
+    model: "模型"
+    tokens: "令牌"
+    retrying: "重试中 ({attempt}/{max})"
+  input:
+    placeholder: "输入消息... (Enter 发送)"
+    multiline_hint: "Shift+Enter 换行"
+  messages:
+    welcome: "欢迎使用 scode！输入 /help 查看帮助。"
+    thinking: "思考中..."
+    cancelled: "已取消生成"
+cmd:
+  help:
+    title: "可用命令"
+    description: "输入 /help 查看帮助"
+  clear:
+    done: "对话已清空"
+  model:
+    current: "当前模型: {model}"
+    switched: "已切换到模型: {model}"
+    not_found: "模型未找到: {model}"
+  config:
+    saved: "配置已保存"
+    cancelled: "配置编辑已取消"
+  plugins:
+    title: "已加载插件"
+    none: "无已加载插件"
+    item: "  {name} v{version} ({type})"
+  version:
+    info: "scode {version}"
+  lang:
+    switched: "语言已切换为: {lang}"
+    not_found: "不支持的语言: {lang}"
+error:
+  config_not_found: "配置文件未找到: {path}"
+  config_parse: "配置解析错误: {detail}"
+  provider_not_found: "Provider 未找到: {name}"
+  network: "网络错误: {detail}"
+  api: "API 错误 ({status}): {detail}"
+  retry_exhausted: "重试已耗尽 ({attempts} 次)"
+plugin:
+  loaded: "已加载插件: {name} v{version}"
+  failed: "插件加载失败: {name} - {error}"
+  not_found: "插件未找到: {name}"
