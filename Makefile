@@ -51,7 +51,7 @@ fmt:
 		cargo fmt --all -- --check; \
 	fi
 
-# AC-4: 代码格式化
+# AC-4: 代码格式化（自动修复）
 fmt-fix:
 	@echo "=== AC-4: 代码格式化 ==="
 	@if [ -z "$(CARGO)" ]; then \
@@ -69,9 +69,9 @@ clippy:
 		cargo clippy --workspace --all-targets -- -D warnings; \
 	fi
 
-# AC-6: 测试框架
+# AC-6: 测试框架（所有单元测试）
 test:
-	@echo "=== AC-6: 测试框架 ==="
+	@echo "=== AC-6: 运行所有单元测试 ==="
 	@if [ -z "$(CARGO)" ]; then \
 		echo "cargo not found, skipping"; \
 	else \
@@ -98,12 +98,15 @@ verify-ci:
 	@echo "=== AC-9: CI 配置语法 ==="
 	@python3 -c "import yaml; yaml.safe_load(open('.github/workflows/ci.yml'))" && echo "YAML valid"
 
-# 快速验收（仅编译和格式）
+# 快速验收（仅编译和格式检查）
 quick: check fmt
 
-# 完整验收
-verify: all verify-crates verify-version verify-ci
-	@echo "=== 所有验收检查完成 ==="
+# 完整验收（自动格式化 + 编译 + 所有单元测试 + 格式 + clippy）
+verify: fmt-fix check test fmt clippy verify-crates verify-version verify-ci
+	@echo ""
+	@echo "==================================="
+	@echo "=== 所有验收检查通过 ===="
+	@echo "==================================="
 
 # 清理
 clean:
@@ -118,15 +121,15 @@ help:
 	@echo "scode Makefile 命令:"
 	@echo ""
 	@echo "验证命令:"
-	@echo "  make verify          - 完整验收（所有 AC 检查）"
-	@echo "  make quick           - 快速验收（编译 + 格式）"
+	@echo "  make verify          - 完整验收（格式化 + 编译 + 所有测试 + clippy）"
+	@echo "  make quick           - 快速验收（编译 + 格式检查）"
 	@echo "  make check           - AC-1: workspace 编译"
 	@echo "  make run             - AC-2: 运行二进制"
 	@echo "  make check-all       - AC-3: 所有 crate 独立 check"
 	@echo "  make fmt             - AC-4: 格式检查"
 	@echo "  make fmt-fix         - AC-4: 格式化代码"
 	@echo "  make clippy          - AC-5: Clippy 检查"
-	@echo "  make test            - AC-6: 测试"
+	@echo "  make test            - AC-6: 运行所有单元测试"
 	@echo "  make verify-crates   - AC-7: 验证 crate 数量"
 	@echo "  make verify-version  - AC-8: 验证版本号"
 	@echo "  make verify-ci       - AC-9: 验证 CI 配置"
