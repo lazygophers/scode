@@ -28,3 +28,6 @@ coverage/
 *.profdata
 cobertura.xml
 lcov.info
+
+# Claude Code 本地配置
+.claude/
