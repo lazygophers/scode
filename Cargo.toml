@@ -46,6 +46,10 @@ serde_json = "1.0"
 serde_yaml = "0.9.34"
 toml = "0.8"
 
+# Time & UUID
+uuid = { version = "1", features = ["v4"] }
+chrono = { version = "0.4", features = ["serde"] }
+
 # Error handling
 anyhow = "1.0"
 thiserror = "2.0"

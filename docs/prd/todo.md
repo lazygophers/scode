@@ -17,7 +17,7 @@
 
 ## 当前焦点
 
-**下一个可执行任务**: #10 消息模型 | 依赖: #01, #02, #06, #08, #09
+**下一个可执行任务**: #12 token 计数 | 依赖: #01, #02, #06, #08, #09
 **阻塞项**: 无
 
 ---
@@ -94,10 +94,10 @@
 
 ### B7 — 消息模型 & Token & 重试（可并行）
 
-- [ ] #10 消息模型 — [spec](specs/10-消息模型.md) | 依赖: #01, #02, #06, #08, #09
-  - [ ] 扩展 Message（添加 id/timestamp/metadata）
-  - [ ] 实现便捷构造方法（user/assistant/system/tool_result）
-  - [ ] 实现 Conversation struct
+^- [~] #10 消息模型 — [spec](specs/10-消息模型.md) | 依赖: #01, #02, #06, #08, #09
+  - [x] 扩展 Message（添加 id/timestamp/metadata）
+  - [x] 实现便捷构造方法（user/assistant/system/tool_result）
+  - [x] 实现 Conversation struct
   - [ ] 验收: `cargo test -p scode-core` 通过
 - [ ] #12 token 计数 — [spec](specs/12-token计数.md) | 依赖: #01, #02, #06, #08, #09
   - [ ] 定义 TokenCounter trait
