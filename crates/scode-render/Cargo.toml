@@ -4,9 +4,14 @@ version = "0.0.1"
 edition.workspace = true
 license.workspace = true
 repository.workspace = true
-description = "Markdown rendering for TUI"
+description = "Markdown rendering with syntax highlighting"
 
 [dependencies]
-ratatui.workspace = true
-anyhow.workspace = true
-tracing.workspace = true
+scode-core = { workspace = true }
+scode-config = { workspace = true }
+scode-plugin = { workspace = true }
+syntect = { workspace = true }
+tracing = { workspace = true }
+
+[dev-dependencies]
+tokio = { workspace = true }

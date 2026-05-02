@@ -17,7 +17,7 @@
 
 ## 当前焦点
 
-**下一个可执行任务**: #19 MD 代码块高亮 | 依赖: #18
+**下一个可执行任务**: #20 MD 行内格式 | 依赖: #19
 **可并行任务**: #29 agent.md 加载器 | 依赖: #01, #02
 **阻塞项**: 无
 
@@ -146,12 +146,12 @@
 
 ### B13 — Markdown 渲染
 
-- [ ] #19 MD 代码块高亮 — [spec](specs/19-Markdown-代码块高亮.md) | 依赖: #01, #02, #06, #18
-  - [ ] 实现 MarkdownRenderer（syntect 语法高亮）
-  - [ ] 实现 RGB → ANSI256 颜色转换
-  - [ ] 实现代码块边框装饰
-  - [ ] 验收: `cargo test -p scode-render` 通过
-- [B] #20 MD 行内格式 — [spec](specs/20-Markdown-行内格式.md) | 依赖: #19
+- [x] #19 MD 代码块高亮 — [spec](specs/19-Markdown-代码块高亮.md) | 依赖: #01, #02, #06, #18
+  - [x] 实现 MarkdownRenderer（syntect 语法高亮）
+  - [x] 实现 RGB → ANSI256 颜色转换
+  - [x] 实现代码块边框装饰
+  - [x] 验收: `cargo test -p scode-render` 通过
+- [ ] #20 MD 行内格式 — [spec](specs/20-Markdown-行内格式.md) | 依赖: #19
   - [ ] 集成 pulldown-cmark 解析 Markdown AST
   - [ ] 实现行内样式（bold/italic/code/link）
   - [ ] 实现表格渲染（列对齐 + 边框）
@@ -240,7 +240,7 @@
 | 已完成 `[x]` | 18 |
 | 进行中 `[~]` | 0 |
 | 待开发 `[ ]` | 2 |
-| 阻塞中 `[B]` | 11 |
-| 完成率 | 58% |
+| 阻塞中 `[B]` | 10 |
+| 完成率 | 61% |
 | 启动日期 | 2026-05-02 |
 | 预计完成 | — |
