@@ -1,1 +1,5 @@
-//! scode-core: 消息总线、消息模型、上下文管理
+pub mod error;
+pub mod logging;
+
+// 在 crate 根重新导出核心类型，方便下游 use scode_core::{Result, ScodeError}
+pub use error::{Result, ScodeError};

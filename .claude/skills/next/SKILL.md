@@ -3,7 +3,7 @@ name: next
 description: 执行下一个 PRD spec 的代码开发。无参数时自动从 todo.md 找到下一个待开发任务；有参数时开发指定编号的 spec。触发词：next、下一个、继续开发。
 argument-hint: [spec编号(可选)]
 arguments: [spec_id]
-allowed-tools: Bash(cargo *) Bash(git *) Read Write Edit Grep
+allowed-tools: Bash(cargo *) Bash(git *) Bash(wc *) Bash(find *) Bash(grep *) Read Write Edit Grep
 ---
 
 # 开发下一个 Spec
@@ -13,14 +13,20 @@ allowed-tools: Bash(cargo *) Bash(git *) Read Write Edit Grep
 ```!
 if [ -z "$spec_id" ]; then
   echo "=== 无参数，从 todo.md 查找下一个待开发任务 ==="
-  grep -n '^\- \[ \] #' docs/prd/todo.md | head -5
+  grep -E '^\- \[ \] #' docs/prd/todo.md | head -5
+  echo "=== 当前已完成 ==="
+  grep -cE '^\- \[x\] #' docs/prd/todo.md || echo "0"
+  echo "=== 总任务数 ==="
+  grep -cE '^\- \[.\] #[0-9]' docs/prd/todo.md || echo "0"
 else
   echo "=== 指定 spec: #$spec_id ==="
   find docs/prd/specs -name "${spec_id}-*" -type f
+  echo "=== 该任务当前状态 ==="
+  grep -E "^\- \[.\] #${spec_id} " docs/prd/todo.md
 fi
 ```
 
-**如果 `$spec_id` 为空**：从上面的 shell 输出中取第一个 `- [ ] #XX`（待开发，非 `[B]` 阻塞）的编号作为本次目标。如果没有 `[ ]` 项，说明所有可执行任务都已完成或被阻塞，报告当前状态并停止。
+**如果 `$spec_id` 为空**：从 shell 输出中取第一个 `- [ ] #XX`（待开发，非 `[B]` 阻塞）的编号作为本次目标。如果没有 `[ ]` 项，说明所有可执行任务都已完成或被阻塞，报告当前状态并停止。
 **如果 `$spec_id` 有值**：直接使用该编号。
 
 将确定的编号记为 `SPEC_ID`，后续步骤统一引用。
@@ -46,8 +52,8 @@ fi
 
 编辑 `docs/prd/todo.md`：
 - `- [ ] #XX` → `- [~] #XX`
-- 顶部「当前焦点」→ 本 spec 名称
-- 「完成统计」→ 进行中 +1
+- 顶部「当前焦点」→ 本 spec 名称和编号
+- 「完成统计」→ 待开发 -1，进行中 +1
 
 ## 第三步：制定计划
 
@@ -95,22 +101,61 @@ cargo clippy --workspace -- -D warnings
    - 「当前焦点」→ 下一个 `[ ]` 状态的任务
    - 「完成统计」→ 重新统计各状态计数和完成率
 
-3. 编辑 `docs/prd/进度追踪.md`：
-   - 状态 `⬜` → `✅ 完成`，填写完成时间
-   - 更新顶部进度条
+## 第九步：输出完成报告
 
-## 完成输出
+完成后**必须**输出以下格式的完成报告：
 
 ```
-✅ Spec #XX [{名称}] 完成
+════════════════════════════════════════════════════
+  ✅ Spec #{SPEC_ID} [{名称}] 开发完成
+════════════════════════════════════════════════════
 
-产出:
-  - {文件}: 新建/修改, {行数} 行
-  ...
+📦 产出文件:
+  新建:
+    - {文件路径} ({行数} 行)
+    - ...
+  修改:
+    - {文件路径} ({变更描述})
+    - ...
 
-测试: {N} passed, 0 failed
-Clippy: 0 warnings
-回归: workspace 全部通过
+🧪 测试结果:
+  ┌─────────────────────────────────────┐
+  │ cargo test -p {crate}    {N} passed │
+  │ cargo clippy -p {crate}  0 warnings │
+  │ cargo test --workspace   all passed │
+  └─────────────────────────────────────┘
 
-下一个: #{next} {名称}
+📊 整体进度:
+  完成: {done}/31 ({percent}%)
+  ████████░░░░░░░░░░░░░░░░░░░░░░ {percent}%
+
+  本次解锁的任务:
+    - [ ] #{id} {名称}
+    - [ ] #{id} {名称}
+    ...
+
+🔜 下一步建议:
+  1. 下一个可执行任务: #{next_id} {名称}
+     所属批次: B{batch}
+     产出 crate: {crate}
+     预计工作: {简述}
+  2. 可并行的任务: #{id} {名称} (如有)
+  3. 运行 `/next` 自动继续
+
+⚠️  注意事项: (如有)
+  - {与下一个任务相关的注意事项}
+  - {已知的技术风险或待确认项}
+════════════════════════════════════════════════════
 ```
+
+### 报告内容要求
+
+1. **产出文件**：分「新建」和「修改」两类，每个文件附行数
+2. **测试结果**：列出实际运行的 cargo 命令及结果（passed 数量、warning 数量）
+3. **整体进度**：从 todo.md 统计 `[x]` 数量，计算百分比，绘制进度条
+4. **本次解锁**：列出因本任务完成而从 `[B]` 变为 `[ ]` 的任务
+5. **下一步建议**：
+   - 明确指出下一个 `[ ]` 任务的编号、名称、批次、crate
+   - 如果有多个 `[ ]` 任务可并行，全部列出
+   - 如果没有可执行任务（全部 `[B]`），说明当前阻塞原因
+6. **注意事项**：列出开发中发现的问题、与 spec 的偏差、对后续任务的影响

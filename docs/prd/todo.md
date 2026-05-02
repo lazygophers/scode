@@ -17,7 +17,7 @@
 
 ## 当前焦点
 
-**下一个可执行任务**: #02 错误与日志
+**进行中任务**: #02 错误与日志
 **阻塞项**: 无
 
 ---
@@ -37,11 +37,11 @@
 
 ### B2 — 错误与日志
 
-- [ ] #02 错误与日志 — [spec](specs/02-错误与日志.md) | 依赖: #01
-  - [ ] 实现 `ScodeError` 枚举（9 个变体）
-  - [ ] 实现 `type Result<T>` 别名
-  - [ ] 实现 `init_logging()` 日志初始化
-  - [ ] 验收: `cargo test -p scode-core` 通过
+- [x] #02 错误与日志 — [spec](specs/02-错误与日志.md) | 依赖: #01
+  - [x] 实现 `ScodeError` 枚举（9 个变体）
+  - [x] 实现 `type Result<T>` 别名
+  - [x] 实现 `init_logging()` 日志初始化
+  - [x] 验收: `cargo test -p scode-core` 通过
 
 ### B3 — 配置系统
 
