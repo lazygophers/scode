@@ -18,8 +18,8 @@
 ## 当前焦点
 
 **进行中任务**: 无
-**可并行任务**: #23 TUI 输入区, #29 agent.md 加载器
-**阻塞项**: 无
+**可并行任务**: #24 TUI 消息流渲染, #29 agent.md 加载器
+**阻塞项**: #25 TUI 消息流滚动, #28 TUI 设置页面, #30 主程序入口, #31 集成测试与验收
 
 ---
 
@@ -185,11 +185,11 @@
 
 ### B16~B18 — TUI 输入 & 消息流（串行）
 
-- [ ] #23 TUI 输入区 — [spec](specs/23-TUI-输入区.md) | 依赖: #22
-  - [ ] 实现 InputState（编辑 + 历史 + Unicode）
-  - [ ] 实现 InputWidget
-  - [ ] 验收: `cargo test -p scode-tui` 通过
-- [B] #24 TUI 消息流渲染 — [spec](specs/24-TUI-消息流渲染.md) | 依赖: #23
+- [x] #23 TUI 输入区 — [spec](specs/23-TUI-输入区.md) | 依赖: #22
+  - [x] 实现 InputState（编辑 + 历史 + Unicode）
+  - [x] 实现 InputWidget
+  - [x] 验收: `cargo test -p scode-tui` 通过
+- [ ] #24 TUI 消息流渲染 — [spec](specs/24-TUI-消息流渲染.md) | 依赖: #23
   - [ ] 实现 MessageFlowState + RenderedMessage
   - [ ] 实现消息气泡渲染（Unicode box-drawing）
   - [ ] 实现流式输出 append
@@ -237,10 +237,10 @@
 | 指标 | 值 |
 |------|------|
 | 总任务数 | 31 |
-| 已完成 `[x]` | 17 |
+| 已完成 `[x]` | 18 |
 | 进行中 `[~]` | 0 |
 | 待开发 `[ ]` | 5 |
 | 阻塞中 `[B]` | 4 |
-| 完成率 | 55% |
+| 完成率 | 58% |
 | 启动日期 | 2026-05-02 |
 | 预计完成 | — |

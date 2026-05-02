@@ -83,6 +83,9 @@ tiktoken-rs = "0.6"
 # i18n
 rust-i18n = "3.0"
 
+# Unicode
+unicode-width = "0.2"
+
 # Config
 directories = "5.0"
 

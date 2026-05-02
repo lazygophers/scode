@@ -7,6 +7,7 @@ use ratatui::{
 };
 
 use crate::app::App;
+use crate::input::InputWidget;
 use crate::status_bar::StatusBarWidget;
 
 // ──────────────────────────────────────────
@@ -71,16 +72,11 @@ fn render_message_area(_app: &App) -> Paragraph<'static> {
         )
 }
 
-/// 渲染输入区（占位）
+/// 渲染输入区
 ///
-/// 显示带边框的空输入区域。后续 spec 替换为文本编辑器组件。
-fn render_input_area(_app: &App) -> Paragraph<'static> {
-    Paragraph::new("")
-        .block(
-            Block::default()
-                .borders(Borders::ALL)
-                .title(" Input "),
-        )
+/// 使用 InputWidget 显示文本输入框和历史记录。
+fn render_input_area(app: &App) -> InputWidget<'_> {
+    InputWidget::new(&app.input, true)
 }
 
 #[cfg(test)]

@@ -1930,6 +1930,7 @@ dependencies = [
  "scode-render",
  "tokio",
  "tracing",
+ "unicode-width 0.2.0",
 ]
 
 [[package]]

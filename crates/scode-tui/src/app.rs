@@ -1,5 +1,6 @@
 // crates/scode-tui/src/app.rs
 
+use crate::input::InputState;
 use crate::status_bar::StatusBarState;
 
 // ──────────────────────────────────────────
@@ -41,6 +42,8 @@ pub struct App {
     pub running: bool,
     /// 状态栏状态
     pub status_bar: StatusBarState,
+    /// 输入区状态
+    pub input: InputState,
 }
 
 impl App {
@@ -50,6 +53,7 @@ impl App {
             mode: AppMode::Normal,
             running: true,
             status_bar: StatusBarState::new(),
+            input: InputState::new(),
         }
     }
 
