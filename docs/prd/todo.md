@@ -17,9 +17,9 @@
 
 ## 当前焦点
 
-**进行中任务**: 无
-**可并行任务**: #29 agent.md 加载器
-**阻塞项**: #28 TUI 设置页面, #30 主程序入口, #31 集成测试与验收
+**待开发任务**: #28 TUI 设置页面
+**可并行任务**: 无
+**阻塞项**: #30 主程序入口, #31 集成测试与验收
 
 ---
 
@@ -201,17 +201,17 @@
 
 ### B19 — 设置页面 & agent.md（可并行）
 
-- [B] #28 TUI 设置页面 — [spec](specs/28-TUI-设置页面.md) | 依赖: #25, #27
+- [ ] #28 TUI 设置页面 — [spec](specs/28-TUI-设置页面.md) | 依赖: #25, #27
   - [ ] 实现 SettingsState + SettingsField
   - [ ] 实现 4 个 Tab 页的字段构建
   - [ ] 实现按键处理（Tab/↑↓/Enter/Esc/Ctrl+S）
   - [ ] 实现保存到 config.yaml
   - [ ] 验收: `cargo test -p scode-tui` 通过
-- [ ] #29 agent.md 加载器 — [spec](specs/29-agent-md加载器.md) | 依赖: #01, #02
-  - [ ] 实现 AgentMdLoader::find（向上查找）
-  - [ ] 实现 load / load_from
-  - [ ] 实现文件大小检查（>100KB warn, >1MB error）
-  - [ ] 验收: `cargo test -p scode-agent-md` 通过
+- [x] #29 agent.md 加载器 — [spec](specs/29-agent-md加载器.md) | 依赖: #01, #02
+  - [x] 实现 AgentMdLoader::find（向上查找）
+  - [x] 实现 load / load_from
+  - [x] 实现文件大小检查（>100KB warn, >1MB error）
+  - [x] 验收: `cargo test -p scode-agent-md` 通过
 
 ### B20 — 主程序入口
 
@@ -237,10 +237,10 @@
 | 指标 | 值 |
 |------|------|
 | 总任务数 | 31 |
-| 已完成 `[x]` | 20 |
+| 已完成 `[x]` | 21 |
 | 进行中 `[~]` | 0 |
-| 待开发 `[ ]` | 5 |
+| 待开发 `[ ]` | 1 |
 | 阻塞中 `[B]` | 2 |
-| 完成率 | 65% |
+| 完成率 | 68% |
 | 启动日期 | 2026-05-02 |
 | 预计完成 | — |

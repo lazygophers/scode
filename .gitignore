@@ -29,3 +29,4 @@ coverage/
 cobertura.xml
 lcov.info
 
+.version.new

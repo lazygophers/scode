@@ -1793,7 +1793,9 @@ name = "scode-agent-md"
 version = "0.0.1"
 dependencies = [
  "anyhow",
+ "scode-core",
  "serde",
+ "tempfile",
  "tracing",
 ]
 
