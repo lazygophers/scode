@@ -4,16 +4,21 @@ version = "0.0.1"
 edition.workspace = true
 license.workspace = true
 repository.workspace = true
-description = "Anthropic API provider"
+description = "Anthropic Claude provider for scode"
 
 [dependencies]
-scode-llm.workspace = true
-
 anyhow.workspace = true
 thiserror.workspace = true
-async-trait.workspace = true
 tokio.workspace = true
 tracing.workspace = true
 serde.workspace = true
 serde_json.workspace = true
 reqwest.workspace = true
+futures-core.workspace = true
+scode-core.workspace = true
+scode-config.workspace = true
+scode-plugin.workspace = true
+
+[dev-dependencies]
+tokio = { workspace = true, features = ["full", "test-util"] }
+chrono.workspace = true

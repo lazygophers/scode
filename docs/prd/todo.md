@@ -17,7 +17,7 @@
 
 ## 当前焦点
 
-**下一个可执行任务**: #15 Anthropic HTTP 客户端 | 依赖: #01, #02, #03, #06, #11, #13, #14
+**下一个可执行任务**: #16 Anthropic 流式解析 | 依赖: #15
 **阻塞项**: 无
 
 ---
@@ -123,12 +123,12 @@
 
 ### B9~B12 — Anthropic Provider（串行）
 
-- [ ] #15 Anthropic HTTP 客户端 — [spec](specs/15-Anthropic-HTTP客户端.md) | 依赖: #01, #02, #03, #06, #11, #13, #14
-  - [ ] 实现 AnthropicClient（reqwest）
-  - [ ] 实现 Message → Anthropic API 格式转换
-  - [ ] 实现错误响应解析
-  - [ ] 验收: `cargo test -p scode-provider-anthropic` 通过
-- [B] #16 Anthropic 流式解析 — [spec](specs/16-Anthropic-流式解析.md) | 依赖: #15
+- [x] #15 Anthropic HTTP 客户端 — [spec](specs/15-Anthropic-HTTP客户端.md) | 依赖: #01, #02, #03, #06, #11, #13, #14
+  - [x] 实现 AnthropicClient（reqwest）
+  - [x] 实现 Message → Anthropic API 格式转换
+  - [x] 实现错误响应解析
+  - [x] 验收: `cargo test -p scode-provider-anthropic` 通过
+- [ ] #16 Anthropic 流式解析 — [spec](specs/16-Anthropic-流式解析.md) | 依赖: #15
   - [ ] 实现 SseParser（SSE 行解析 + 状态机）
   - [ ] 实现 parse_stream（Response → Stream\<StreamEvent\>）
   - [ ] 实现工具参数 JSON 片段累积
@@ -236,10 +236,10 @@
 | 指标 | 值 |
 |------|------|
 | 总任务数 | 31 |
-| 已完成 `[x]` | 13 |
+| 已完成 `[x]` | 15 |
 | 进行中 `[~]` | 0 |
 | 待开发 `[ ]` | 1 |
-| 阻塞中 `[B]` | 17 |
-| 完成率 | 42% |
+| 阻塞中 `[B]` | 15 |
+| 完成率 | 48% |
 | 启动日期 | 2026-05-02 |
 | 预计完成 | — |
