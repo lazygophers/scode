@@ -4,12 +4,11 @@ version = "0.0.1"
 edition.workspace = true
 license.workspace = true
 repository.workspace = true
-description = "Configuration system"
+description = "Configuration data model for scode"
 
 [dependencies]
-serde.workspace = true
-toml.workspace = true
-anyhow.workspace = true
-thiserror.workspace = true
-tracing.workspace = true
-directories.workspace = true
+scode-core = { workspace = true }
+serde = { workspace = true }
+serde_yaml = { workspace = true }
+
+[dev-dependencies]

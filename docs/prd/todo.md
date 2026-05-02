@@ -17,7 +17,7 @@
 
 ## 当前焦点
 
-**进行中任务**: #02 错误与日志
+**进行中任务**: #03 配置模型
 **阻塞项**: 无
 
 ---
@@ -45,7 +45,7 @@
 
 ### B3 — 配置系统
 
-- [B] #03 配置模型 — [spec](specs/03-配置模型.md) | 依赖: #01, #02
+- [~] #03 配置模型 — [spec](specs/03-配置模型.md) | 依赖: #01, #02
   - [ ] 定义所有配置 struct（ScodeConfig, GeneralConfig, ProviderConfig 等）
   - [ ] 实现 Default、from_yaml_str、to_yaml_str
   - [ ] 验收: `cargo test -p scode-config` 通过

@@ -1,13 +1,71 @@
 use std::path::Path;
+use std::fs::OpenOptions;
+use std::io::Write;
 use tracing_subscriber::{
     fmt,
     layer::SubscriberExt,
     util::SubscriberInitExt,
     EnvFilter,
 };
-use tracing_appender::rolling;
+use tracing_appender::non_blocking::WorkerGuard;
 
 use crate::error::ScodeError;
+
+/// 生成当前小时的日志文件名：YYYYMMDDHH.log
+fn generate_log_filename() -> String {
+    use std::time::{SystemTime, UNIX_EPOCH};
+
+    let now = SystemTime::now()
+        .duration_since(UNIX_EPOCH)
+        .unwrap_or_default();
+
+    let secs = now.as_secs();
+
+    // 计算从 1970-01-01 到现在的天数和秒数
+    let days = secs / 86400;
+    let secs_of_day = secs % 86400;
+    let hour = secs_of_day / 3600;
+
+    // 使用更精确的日期计算（考虑闰年）
+    // 从 1970-01-01 (周四) 开始计算
+    // 1972 年是闰年，之后每 4 年一闰
+    let mut year = 1970u32;
+    let mut remaining_days = days;
+
+    loop {
+        let days_in_year = if is_leap_year(year) { 366 } else { 365 };
+        if remaining_days < days_in_year as u64 {
+            break;
+        }
+        remaining_days -= days_in_year as u64;
+        year += 1;
+    }
+
+    // 计算月和日
+    let month_days = if is_leap_year(year) {
+        [31, 29, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31]
+    } else {
+        [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31]
+    };
+
+    let mut month = 1u32;
+    let mut day = remaining_days as u32 + 1;
+
+    for (i, &days_in_month) in month_days.iter().enumerate() {
+        if day <= days_in_month {
+            month = (i + 1) as u32;
+            break;
+        }
+        day -= days_in_month;
+    }
+
+    format!("{:04}{:02}{:02}{:02}.log", year, month, day, hour)
+}
+
+/// 判断是否为闰年
+fn is_leap_year(year: u32) -> bool {
+    (year % 4 == 0 && year % 100 != 0) || (year % 400 == 0)
+}
 
 /// 将级别字符串解析为 EnvFilter 格式，无效值回退到 "info"
 fn parse_level(level: &str) -> String {
@@ -23,6 +81,59 @@ fn parse_level(level: &str) -> String {
     }
 }
 
+/// 清理超过指定天数的旧日志文件
+fn clean_old_logs(log_dir: &Path, current_log_file: &str, retain_days: u64) -> crate::Result<()> {
+    let now = std::time::SystemTime::now();
+    let duration_threshold = std::time::Duration::from_secs(retain_days * 24 * 60 * 60);
+
+    let entries = std::fs::read_dir(log_dir).map_err(|e| {
+        ScodeError::io_with_path("failed to read log directory", log_dir.to_path_buf(), e)
+    })?;
+
+    for entry in entries {
+        let entry = entry.map_err(|e| ScodeError::io("failed to read log entry"))?;
+        let path = entry.path();
+
+        // 只处理文件（跳过子目录）
+        if !path.is_file() {
+            continue;
+        }
+
+        // 只处理 .log 文件
+        match path.extension().and_then(|ext| ext.to_str()) {
+            Some("log") => {}
+            _ => continue,
+        }
+
+        // 跳过当前日志文件（正在写入的文件）
+        if path.file_name().and_then(|n| n.to_str()) == Some(current_log_file) {
+            continue;
+        }
+
+        // 检查文件修改时间
+        let metadata = entry.metadata().map_err(|e| {
+            ScodeError::io_with_path("failed to get file metadata", path.clone(), e)
+        })?;
+
+        if let Ok(modified) = metadata.modified() {
+            if let Ok(age) = now.duration_since(modified) {
+                if age > duration_threshold {
+                    // 删除旧日志文件
+                    std::fs::remove_file(&path).map_err(|e| {
+                        ScodeError::io_with_path(
+                            "failed to remove old log file",
+                            path.clone(),
+                            e,
+                        )
+                    })?;
+                }
+            }
+        }
+    }
+
+    Ok(())
+}
+
 /// 初始化 tracing 日志系统。
 ///
 /// - `log_dir`: 日志文件目录（通常为 `~/.scode/logs/`）
@@ -32,9 +143,10 @@ fn parse_level(level: &str) -> String {
 ///
 /// 1. 创建 `log_dir` 目录（如不存在）
 /// 2. 解析 `level` 字符串，无效值回退到 `info`
-/// 3. 配置每日轮转文件 appender（文件前缀 `"scode.log"`）
-/// 4. 配置 stderr 输出层（仅在 level 为 debug/trace 时启用）
-/// 5. 设置全局 subscriber
+/// 3. 配置按小时轮转文件 appender（文件前缀 `"scode.log"`，格式 `scode.log.YYYY-MM-DD-HH`）
+/// 4. 清理超过 7 天的旧日志文件
+/// 5. 配置 stderr 输出层（仅在 level 为 debug/trace 时启用）
+/// 6. 设置全局 subscriber
 ///
 /// # Errors
 ///
@@ -52,8 +164,64 @@ pub fn init_logging(log_dir: &Path, level: &str) -> crate::Result<()> {
     // 2. 解析日志级别
     let level_str = parse_level(level);
 
-    // 3. 每日轮转文件 appender
-    let file_appender = rolling::daily(log_dir, "scode.log");
+    // 3. 生成当前小时的日志文件名
+    let log_filename = generate_log_filename();
+    let log_path = log_dir.join(&log_filename);
+
+    // 4. 打开日志文件（追加模式）
+    let file = OpenOptions::new()
+        .create(true)
+        .append(true)
+        .open(&log_path)
+        .map_err(|e| ScodeError::io_with_path("failed to open log file", log_path.clone(), e))?;
+
+    // 5. 创建 non-blocking writer
+    let (non_blocking, guard) = tracing_appender::non_blocking(file);
+
+    // 6. 清理超过 7 天的旧日志
+    clean_old_logs(log_dir, &log_filename, 7)?;
+
+    // 7. 构建 subscriber
+    let env_filter = EnvFilter::new(&level_str);
+
+    let file_layer = fmt::layer()
+        .with_writer(non_blocking)
+        .with_ansi(false)
+        .with_target(true)
+        .with_thread_ids(true)
+        .with_file(true)
+        .with_line_number(true);
+
+    let registry = tracing_subscriber::registry()
+        .with(env_filter)
+        .with(file_layer);
+
+    // 8. debug/trace 时额外输出到 stderr
+    let is_verbose = matches!(level_str.as_str(), "debug" | "trace");
+    if is_verbose {
+        let stderr_layer = fmt::layer()
+            .with_writer(std::io::stderr)
+            .with_ansi(true)
+            .with_target(true);
+
+        registry.with(stderr_layer).init();
+    } else {
+        registry.init();
+    }
+
+    // 9. leak guard 以保持其存活（直到程序结束）
+    // 这是必要的，因为 guard 被 drop 后 writer 会停止工作
+    Box::leak(Box::new(guard));
+
+    tracing::info!(
+        log_dir = %log_dir.display(),
+        log_file = %log_filename,
+        level = %level_str,
+        "logging initialized"
+    );
+
+    Ok(())
+}
 
     // 4. 构建 subscriber
     let env_filter = EnvFilter::new(&level_str);
