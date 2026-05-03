@@ -282,4 +282,173 @@ mod tests {
         assert!(app.running);
         assert_eq!(app.mode, AppMode::Help);
     }
+
+    // ── 其他按键测试 ──
+
+    #[test]
+    fn test_ctrl_s_in_settings_mode_exits_settings() {
+        let _ = scode_i18n::I18n::init("zh-CN");
+        let mut app = App::new();
+        let config = scode_config::ScodeConfig::default();
+        app.enter_settings(&config);
+
+        handle_key(
+            &mut app,
+            key_event(KeyCode::Char('s'), KeyModifiers::CONTROL),
+        );
+
+        // Ctrl+S 在设置模式下会保存并退出设置模式，但应用继续运行
+        assert!(app.running);
+        assert_eq!(app.mode, AppMode::Normal);
+    }
+
+    #[test]
+    fn test_up_arrow_in_normal_mode() {
+        let mut app = App::new();
+        handle_key(&mut app, key_event(KeyCode::Up, KeyModifiers::NONE));
+
+        // 在 Normal 模式下，Up 键应该被忽略
+        assert!(app.running);
+        assert_eq!(app.mode, AppMode::Normal);
+    }
+
+    #[test]
+    fn test_down_arrow_in_normal_mode() {
+        let mut app = App::new();
+        handle_key(&mut app, key_event(KeyCode::Down, KeyModifiers::NONE));
+
+        // 在 Normal 模式下，Down 键应该被忽略
+        assert!(app.running);
+        assert_eq!(app.mode, AppMode::Normal);
+    }
+
+    #[test]
+    fn test_left_arrow_in_normal_mode() {
+        let mut app = App::new();
+        handle_key(&mut app, key_event(KeyCode::Left, KeyModifiers::NONE));
+
+        // 在 Normal 模式下，Left 键应该被忽略
+        assert!(app.running);
+        assert_eq!(app.mode, AppMode::Normal);
+    }
+
+    #[test]
+    fn test_right_arrow_in_normal_mode() {
+        let mut app = App::new();
+        handle_key(&mut app, key_event(KeyCode::Right, KeyModifiers::NONE));
+
+        // 在 Normal 模式下，Right 键应该被忽略
+        assert!(app.running);
+        assert_eq!(app.mode, AppMode::Normal);
+    }
+
+    #[test]
+    fn test_tab_in_normal_mode() {
+        let mut app = App::new();
+        handle_key(&mut app, key_event(KeyCode::Tab, KeyModifiers::NONE));
+
+        // 在 Normal 模式下，Tab 键应该被忽略
+        assert!(app.running);
+        assert_eq!(app.mode, AppMode::Normal);
+    }
+
+    #[test]
+    fn test_enter_in_normal_mode() {
+        let mut app = App::new();
+        handle_key(&mut app, key_event(KeyCode::Enter, KeyModifiers::NONE));
+
+        // 在 Normal 模式下，Enter 键应该被忽略
+        assert!(app.running);
+        assert_eq!(app.mode, AppMode::Normal);
+    }
+
+    #[test]
+    fn test_backspace_in_normal_mode() {
+        let mut app = App::new();
+        handle_key(&mut app, key_event(KeyCode::Backspace, KeyModifiers::NONE));
+
+        // 在 Normal 模式下，Backspace 键应该被忽略
+        assert!(app.running);
+        assert_eq!(app.mode, AppMode::Normal);
+    }
+
+    #[test]
+    fn test_f_keys_in_normal_mode() {
+        let mut app = App::new();
+        handle_key(&mut app, key_event(KeyCode::F(1), KeyModifiers::NONE));
+
+        // 在 Normal 模式下，F1 键应该被忽略
+        assert!(app.running);
+        assert_eq!(app.mode, AppMode::Normal);
+    }
+
+    #[test]
+    fn test_page_up_in_normal_mode() {
+        let mut app = App::new();
+        handle_key(&mut app, key_event(KeyCode::PageUp, KeyModifiers::NONE));
+
+        // 在 Normal 模式下，PageUp 键应该被忽略
+        assert!(app.running);
+        assert_eq!(app.mode, AppMode::Normal);
+    }
+
+    #[test]
+    fn test_page_down_in_normal_mode() {
+        let mut app = App::new();
+        handle_key(&mut app, key_event(KeyCode::PageDown, KeyModifiers::NONE));
+
+        // 在 Normal 模式下，PageDown 键应该被忽略
+        assert!(app.running);
+        assert_eq!(app.mode, AppMode::Normal);
+    }
+
+    #[test]
+    fn test_home_in_normal_mode() {
+        let mut app = App::new();
+        handle_key(&mut app, key_event(KeyCode::Home, KeyModifiers::NONE));
+
+        // 在 Normal 模式下，Home 键应该被忽略
+        assert!(app.running);
+        assert_eq!(app.mode, AppMode::Normal);
+    }
+
+    #[test]
+    fn test_end_in_normal_mode() {
+        let mut app = App::new();
+        handle_key(&mut app, key_event(KeyCode::End, KeyModifiers::NONE));
+
+        // 在 Normal 模式下，End 键应该被忽略
+        assert!(app.running);
+        assert_eq!(app.mode, AppMode::Normal);
+    }
+
+    #[test]
+    fn test_delete_in_normal_mode() {
+        let mut app = App::new();
+        handle_key(&mut app, key_event(KeyCode::Delete, KeyModifiers::NONE));
+
+        // 在 Normal 模式下，Delete 键应该被忽略
+        assert!(app.running);
+        assert_eq!(app.mode, AppMode::Normal);
+    }
+
+    #[test]
+    fn test_insert_in_normal_mode() {
+        let mut app = App::new();
+        handle_key(&mut app, key_event(KeyCode::Insert, KeyModifiers::NONE));
+
+        // 在 Normal 模式下，Insert 键应该被忽略
+        assert!(app.running);
+        assert_eq!(app.mode, AppMode::Normal);
+    }
+
+    #[test]
+    fn test_null_in_normal_mode() {
+        let mut app = App::new();
+        handle_key(&mut app, key_event(KeyCode::Null, KeyModifiers::NONE));
+
+        // 在 Normal 模式下，Null 键应该被忽略
+        assert!(app.running);
+        assert_eq!(app.mode, AppMode::Normal);
+    }
 }

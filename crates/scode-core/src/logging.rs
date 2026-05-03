@@ -257,4 +257,105 @@ mod tests {
             assert!(result.is_err());
         }
     }
+
+    // ── 测试 generate_log_filename ──
+
+    #[test]
+    fn test_generate_log_filename_format() {
+        let filename = generate_log_filename();
+        // 格式应该是: YYYYMMDDHH.log (4+2+2+2+4=14 字符)
+        assert!(filename.ends_with(".log"));
+        assert!(filename.len() == 14);
+    }
+
+    #[test]
+    fn test_generate_log_filename_parts() {
+        let filename = generate_log_filename();
+        // 去掉 .log 后缀
+        let prefix = &filename[..filename.len() - 4];
+        // 应该能解析为数字
+        assert!(prefix.chars().all(|c| c.is_ascii_digit()));
+    }
+
+    // ── 测试 is_leap_year ──
+
+    #[test]
+    fn test_is_leap_year_divisible_by_4() {
+        assert!(is_leap_year(2004));
+        assert!(is_leap_year(2008));
+        assert!(is_leap_year(2012));
+    }
+
+    #[test]
+    fn test_is_leap_year_century_not_divisible_by_400() {
+        assert!(!is_leap_year(1900));
+        assert!(!is_leap_year(2100));
+        assert!(!is_leap_year(2200));
+    }
+
+    #[test]
+    fn test_is_leap_year_divisible_by_400() {
+        assert!(is_leap_year(2000));
+        assert!(is_leap_year(2400));
+    }
+
+    #[test]
+    fn test_is_leap_year_common_year() {
+        assert!(!is_leap_year(2001));
+        assert!(!is_leap_year(2002));
+        assert!(!is_leap_year(2003));
+        assert!(!is_leap_year(2023));
+    }
+
+    // ── 测试 clean_old_logs ──
+
+    #[test]
+    fn test_clean_old_logs_handles_empty_dir() {
+        let tmp_dir = std::env::temp_dir().join("scode-test-empty");
+        let _ = std::fs::remove_dir_all(&tmp_dir);
+        std::fs::create_dir_all(&tmp_dir).unwrap();
+
+        let result = clean_old_logs(&tmp_dir, "2026010100.log", 7);
+        assert!(result.is_ok());
+
+        let _ = std::fs::remove_dir_all(&tmp_dir);
+    }
+
+    #[test]
+    fn test_clean_old_logs_ignores_non_log_files() {
+        let tmp_dir = std::env::temp_dir().join("scode-test-non-log");
+        let _ = std::fs::remove_dir_all(&tmp_dir);
+        std::fs::create_dir_all(&tmp_dir).unwrap();
+
+        // 创建非 .log 文件
+        std::fs::write(tmp_dir.join("test.txt"), "content").unwrap();
+        std::fs::write(tmp_dir.join("README"), "readme").unwrap();
+
+        let result = clean_old_logs(&tmp_dir, "2026010100.log", 7);
+        assert!(result.is_ok());
+
+        // 非日志文件应该仍然存在
+        assert!(tmp_dir.join("test.txt").exists());
+        assert!(tmp_dir.join("README").exists());
+
+        let _ = std::fs::remove_dir_all(&tmp_dir);
+    }
+
+    #[test]
+    fn test_clean_old_logs_skips_current() {
+        let tmp_dir = std::env::temp_dir().join("scode-test-skip-current");
+        let _ = std::fs::remove_dir_all(&tmp_dir);
+        std::fs::create_dir_all(&tmp_dir).unwrap();
+
+        let current_file = "2026010100.log";
+        std::fs::write(tmp_dir.join(current_file), "current log").unwrap();
+
+        let result = clean_old_logs(&tmp_dir, current_file, 7);
+        assert!(result.is_ok());
+
+        // 当前日志文件应该仍然存在
+        assert!(tmp_dir.join(current_file).exists());
+
+        let _ = std::fs::remove_dir_all(&tmp_dir);
+    }
 }
