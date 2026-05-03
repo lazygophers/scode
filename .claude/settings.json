@@ -21,6 +21,11 @@
           {
             "type": "command",
             "command": "bash .claude/hooks/check-coverage.sh"
+          },
+          {
+            "type": "command",
+            "command": "make install",
+            "async": true
           }
         ]
       }

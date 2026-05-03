@@ -6,7 +6,7 @@ use tracing::warn;
 use scode_agent_md::AgentMdLoader;
 use scode_cmd::register_builtin_commands;
 use scode_cmd::CommandRegistry;
-use scode_config::{ConfigLoader, ScodeConfig};
+use scode_config::{ConfigLoader, ConfigOverrides, ScodeConfig};
 use scode_core::bus::MessageBus;
 use scode_core::logging::init_logging;
 use scode_i18n::I18n;
@@ -38,19 +38,42 @@ pub struct RuntimeState {
 
 /// 执行完整启动序列（步骤 1-13），返回运行时状态。
 ///
-/// 致命错误（配置加载失败）→ eprintln + exit(1)。
+/// 配置加载失败时提示用户选择继续（默认配置）或中止。
 /// 非致命错误（插件初始化失败）→ warn 日志后继续。
 pub fn bootstrap(cli: &Cli) -> RuntimeState {
     // ── 步骤 1: 解析 CLI 参数（调用方已完成，此处接收 cli 引用）
 
     // ── 步骤 2: 加载配置
     let overrides = cli.to_overrides();
-    let loader = ConfigLoader::new().with_overrides(overrides);
+    let mut loader = ConfigLoader::new().with_overrides(overrides.clone());
+    if let Some(ref config_path) = cli.config {
+        if !config_path.exists() {
+            eprintln!("Error: config file not found: {}", config_path.display());
+            std::process::exit(1);
+        }
+        loader = loader.with_global_path(Some(config_path.clone()));
+    }
     let config = match loader.load() {
         Ok(cfg) => cfg,
         Err(e) => {
             eprintln!("Error: failed to load config: {e}");
-            std::process::exit(1);
+            eprintln!();
+            eprintln!("  [c] Continue with default config");
+            eprintln!("  [q] Quit to fix the config file");
+            eprintln!();
+            eprint!("Choose [c/q] (default: c): ");
+            let mut input = String::new();
+            let choice = match std::io::stdin().read_line(&mut input) {
+                Ok(_) => input.trim().to_lowercase(),
+                Err(_) => String::new(),
+            };
+            if choice == "q" {
+                std::process::exit(1);
+            }
+            eprintln!("Continuing with default config...");
+            let mut fallback = ScodeConfig::default();
+            apply_cli_overrides_to_config(&mut fallback, &overrides);
+            fallback
         }
     };
 
@@ -153,5 +176,34 @@ pub fn bootstrap(cli: &Cli) -> RuntimeState {
         app,
         message_flow,
         cancel_token,
+    }
+}
+
+fn apply_cli_overrides_to_config(config: &mut ScodeConfig, overrides: &ConfigOverrides) {
+    if let Some(ref model) = overrides.default_model {
+        config.general.default_model = model.clone();
+    }
+    if let Some(ref lang) = overrides.language {
+        config.general.language = lang.clone();
+    }
+    if let Some(ref level) = overrides.log_level {
+        match level.as_str() {
+            "debug" => config.general.log_level = scode_config::LogLevel::Debug,
+            "info" => config.general.log_level = scode_config::LogLevel::Info,
+            "warn" => config.general.log_level = scode_config::LogLevel::Warn,
+            "error" => config.general.log_level = scode_config::LogLevel::Error,
+            _ => {}
+        }
+    }
+    if let Some(ref theme) = overrides.theme {
+        match theme.as_str() {
+            "dark" => config.general.theme = scode_config::Theme::Dark,
+            "light" => config.general.theme = scode_config::Theme::Light,
+            "auto" => config.general.theme = scode_config::Theme::Auto,
+            _ => {}
+        }
+    }
+    if let Some(max) = overrides.max_tokens {
+        config.context.max_tokens = max;
     }
 }
