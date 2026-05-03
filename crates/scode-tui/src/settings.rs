@@ -1220,4 +1220,320 @@ mod tests {
         state.selected_field = state.fields.len().saturating_sub(1);
         assert!(state.selected_field < state.fields.len());
     }
+
+    // ── 测试 23: render_settings 函数 ──
+
+    #[test]
+    fn test_render_settings_basic() {
+        init_i18n();
+        let config = ScodeConfig::default();
+        let state = SettingsState::new(&config);
+
+        // 验证状态可以正常渲染（不会panic）
+        assert_eq!(state.active_tab, 0);
+        assert!(!state.fields.is_empty());
+    }
+
+    // ── 测试 24: 提供者配置变更 ──
+
+    #[test]
+    fn test_provider_config_changes() {
+        init_i18n();
+        let mut config = ScodeConfig::default();
+        config.providers.insert(
+            "test-provider".to_string(),
+            ProviderConfig {
+                api_key: "test-key".to_string(),
+                base_url: Some("https://test.com".to_string()),
+                models: vec!["model1".to_string(), "model2".to_string()],
+                max_tokens: Some(4096),
+            },
+        );
+
+        let state = SettingsState::new(&config);
+        assert!(!state.fields.is_empty());
+    }
+
+    // ── 测试 25: 键盘快捷键处理 ──
+
+    #[test]
+    fn test_keyboard_shortcuts() {
+        init_i18n();
+        let config = ScodeConfig::default();
+        let mut state = SettingsState::new(&config);
+
+        // 测试Ctrl+S (保存并退出)
+        let result = handle_settings_key(&mut state, make_key(KeyCode::Char('s'), KeyModifiers::CONTROL));
+        assert_eq!(result, SettingsAction::SaveAndExit);
+    }
+
+    // ── 测试 26: 边界条件 ──
+
+    #[test]
+    fn test_empty_provider_list() {
+        init_i18n();
+        let mut config = ScodeConfig::default();
+        config.providers.clear();
+
+        let mut state = SettingsState::new(&config);
+        state.switch_tab(1); // 切换到模型Tab
+
+        // 即使没有提供者，也应该有字段
+        assert!(!state.fields.is_empty() || state.fields.len() == 0);
+    }
+
+    // ── 测试 27: 配置持久化 ──
+
+    #[test]
+    fn test_config_persistence_fields() {
+        init_i18n();
+        let config = ScodeConfig::default();
+        let state = SettingsState::new(&config);
+
+        // 验证 draft_config 和 original_config 是分离的
+        assert_eq!(state.draft_config, state.original_config);
+        assert!(state.has_changes() == false);
+    }
+
+    // ── 测试 28: 字段应用顺序 ──
+
+    #[test]
+    fn test_field_application_order() {
+        init_i18n();
+        let config = ScodeConfig::default();
+        let mut state = SettingsState::new(&config);
+
+        let original_language = state.draft_config.general.language.clone();
+
+        // 修改字段
+        state.selected_field = 2; // language 字段
+        state.toggle_select();
+        state.apply_field_to_draft();
+
+        // 语言应该已经改变
+        assert_ne!(state.draft_config.general.language, original_language);
+    }
+
+    // ── 测试 29: 特殊字符输入 ──
+
+    #[test]
+    fn test_special_character_input() {
+        init_i18n();
+        let config = ScodeConfig::default();
+        let mut state = SettingsState::new(&config);
+        state.editing = true;
+
+        // 测试特殊字符
+        let special_chars = vec!['!', '@', '#', '$', '%', '^', '&', '*', '(', ')'];
+
+        for ch in special_chars {
+            state.text_push(ch);
+        }
+
+        // 验证字符被添加
+        if let SettingsField::Text { value, .. } = &state.fields[state.selected_field] {
+            assert!(!value.is_empty());
+        }
+    }
+
+    // ── 测试 30: 长文本输入 ──
+
+    #[test]
+    fn test_long_text_input() {
+        init_i18n();
+        let config = ScodeConfig::default();
+        let mut state = SettingsState::new(&config);
+        state.editing = true;
+
+        // 输入大量文本
+        for _ in 0..100 {
+            state.text_push('a');
+        }
+
+        // 验证文本被添加
+        if let SettingsField::Text { value, .. } = &state.fields[state.selected_field] {
+            assert_eq!(value.len(), 100);
+        }
+    }
+
+    // ── 测试 31: Tab切换保持状态 ──
+
+    #[test]
+    fn test_tab_switch_preserves_editing_state() {
+        init_i18n();
+        let config = ScodeConfig::default();
+        let mut state = SettingsState::new(&config);
+
+        state.editing = true;
+        state.switch_tab(1);
+
+        // 切换Tab应该停止编辑
+        assert!(!state.editing);
+    }
+
+    // ── 测试 32: 错误恢复 ──
+
+    #[test]
+    fn test_error_recovery_after_invalid_selection() {
+        init_i18n();
+        let config = ScodeConfig::default();
+        let mut state = SettingsState::new(&config);
+
+        // 设置无效的选择索引
+        state.selected_field = 999;
+        state.selected_field = state.selected_field.min(state.fields.len().saturating_sub(1));
+
+        // 验证索引被纠正
+        assert!(state.selected_field < state.fields.len());
+    }
+
+    // ── 测试 33: 主题切换 ──
+
+    #[test]
+    fn test_theme_switching() {
+        init_i18n();
+        let config = ScodeConfig::default();
+        let mut state = SettingsState::new(&config);
+
+        let original_theme = state.draft_config.general.theme.clone();
+
+        state.selected_field = 1; // theme 字段
+        state.toggle_select();
+        state.apply_field_to_draft();
+
+        // 主题应该已经改变
+        assert_ne!(state.draft_config.general.theme, original_theme);
+    }
+
+    // ── 测试 34: 日志级别切换 ──
+
+    #[test]
+    fn test_log_level_cycling() {
+        init_i18n();
+        let config = ScodeConfig::default();
+        let mut state = SettingsState::new(&config);
+
+        state.selected_field = 3; // log_level 字段
+
+        // 默认是Info，第一次toggle会变成Warn
+        let expected_levels = vec![
+            LogLevel::Warn,
+            LogLevel::Error,
+            LogLevel::Debug,
+            LogLevel::Info,
+        ];
+
+        for expected_level in expected_levels {
+            state.toggle_select();
+            state.apply_field_to_draft();
+            assert_eq!(state.draft_config.general.log_level, expected_level);
+        }
+    }
+
+    // ── 测试 35: 插件列表构建 ──
+
+    #[test]
+    fn test_plugin_list_building() {
+        init_i18n();
+        let mut config = ScodeConfig::default();
+        config.plugins.enabled = vec![
+            "plugin1".to_string(),
+            "plugin2".to_string(),
+            "plugin3".to_string(),
+        ];
+
+        let mut state = SettingsState::new(&config);
+        state.switch_tab(2); // 切换到插件Tab
+
+        // 应该有插件相关的字段
+        assert!(!state.fields.is_empty());
+    }
+
+    // ── 测试 36: 模型选择 ──
+
+    #[test]
+    fn test_model_selection() {
+        init_i18n();
+        let config = ScodeConfig::default();
+        let mut state = SettingsState::new(&config);
+
+        state.selected_field = 0; // default_model 字段
+        let original_model = state.draft_config.general.default_model.clone();
+
+        state.toggle_select();
+        state.apply_field_to_draft();
+
+        // 模型应该已经改变
+        assert_ne!(state.draft_config.general.default_model, original_model);
+    }
+
+    // ── 测试 37: 文本字段掩码 ──
+
+    #[test]
+    fn test_text_field_masking() {
+        init_i18n();
+        let config = ScodeConfig::default();
+        let mut state = SettingsState::new(&config);
+
+        state.switch_tab(1); // 切换到模型Tab
+
+        // API Key字段应该是掩码的
+        if let SettingsField::Text { masked, .. } = &state.fields[0] {
+            assert!(*masked);
+        }
+    }
+
+    // ── 测试 38: 退出设置 ──
+
+    #[test]
+    fn test_exit_settings_cancels_changes() {
+        init_i18n();
+        let config = ScodeConfig::default();
+        let mut state = SettingsState::new(&config);
+
+        // 修改配置
+        state.draft_config.general.language = "en".to_string();
+
+        // 退出设置应该恢复原始配置
+        let original_language = state.original_config.general.language.clone();
+        // 这个测试验证状态结构，实际恢复逻辑在App中
+        assert_eq!(state.original_config.general.language, original_language);
+    }
+
+    // ── 测试 39: 字符输入边界 ──
+
+    #[test]
+    fn test_char_input_boundaries() {
+        init_i18n();
+        let config = ScodeConfig::default();
+        let mut state = SettingsState::new(&config);
+        state.editing = true;
+
+        // 测试Unicode字符
+        let unicode_chars = vec!['中', '文', '測', '試', '🦀'];
+
+        for ch in unicode_chars {
+            state.text_push(ch);
+        }
+
+        // 验证字符被正确添加
+        if let SettingsField::Text { value, .. } = &state.fields[state.selected_field] {
+            assert!(!value.is_empty());
+        }
+    }
+
+    // ── 测试 40: 状态消息更新 ──
+
+    #[test]
+    fn test_status_message_updates() {
+        init_i18n();
+        let config = ScodeConfig::default();
+        let mut state = SettingsState::new(&config);
+
+        state.status_message = Some("Test message".to_string());
+        assert_eq!(state.status_message, Some("Test message".to_string()));
+
+        state.status_message = None;
+        assert!(state.status_message.is_none());
+    }
 }

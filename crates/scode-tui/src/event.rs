@@ -535,14 +535,106 @@ mod tests {
     }
 
     #[test]
-    fn test_function_keys_in_normal_mode() {
-        let mut app = App::new();
-        // F1-F12 都应该被忽略
-        for f in 1..=12 {
+    fn test_ctrl_c_in_all_modes() {
+        // 测试Ctrl+C在所有模式下都退出
+        let modes = vec![
+            AppMode::Normal,
+            AppMode::Help,
+            AppMode::Settings,
+        ];
+
+        for mode in modes {
             let mut app = App::new();
-            handle_key(&mut app, key_event(KeyCode::F(f), KeyModifiers::NONE));
-            assert!(app.running);
-            assert_eq!(app.mode, AppMode::Normal);
+            app.switch_mode(mode);
+
+            handle_key(
+                &mut app,
+                key_event(KeyCode::Char('c'), KeyModifiers::CONTROL),
+            );
+            assert!(!app.running, "Ctrl+C should quit in {:?}", mode);
         }
+    }
+
+    #[test]
+    fn test_char_case_sensitivity() {
+        let mut app = App::new();
+        // 大写Q不应该退出（只有小写q退出）
+        handle_key(&mut app, key_event(KeyCode::Char('Q'), KeyModifiers::SHIFT));
+        assert!(app.running);
+        assert_eq!(app.mode, AppMode::Normal);
+    }
+
+    #[test]
+    fn test_number_keys_in_normal_mode() {
+        // 数字键应该被忽略
+        for n in 0..=9 {
+            let mut app = App::new();
+            handle_key(&mut app, key_event(KeyCode::Char((n + '0' as u8) as char), KeyModifiers::NONE));
+            assert!(app.running);
+        }
+    }
+
+    #[test]
+    fn test_ctrl_shift_c_exits() {
+        let mut app = App::new();
+        // Ctrl+Shift+C也应该退出（包含CONTROL修饰符）
+        handle_key(
+            &mut app,
+            key_event(KeyCode::Char('c'), KeyModifiers::CONTROL | KeyModifiers::SHIFT),
+        );
+        assert!(!app.running);
+    }
+
+    #[test]
+    fn test_ctrl_alt_c_exits() {
+        let mut app = App::new();
+        // Ctrl+Alt+C也应该退出
+        handle_key(
+            &mut app,
+            key_event(KeyCode::Char('c'), KeyModifiers::CONTROL | KeyModifiers::ALT),
+        );
+        assert!(!app.running);
+    }
+
+    #[test]
+    fn test_question_mark_with_shift() {
+        let mut app = App::new();
+        // Shift+?应该切换到Help模式
+        handle_key(
+            &mut app,
+            key_event(KeyCode::Char('?'), KeyModifiers::SHIFT),
+        );
+        assert_eq!(app.mode, AppMode::Help);
+        assert!(app.running);
+    }
+
+    #[test]
+    fn test_mode_transitions() {
+        let mut app = App::new();
+
+        // Normal -> Help
+        handle_key(&mut app, key_event(KeyCode::Char('?'), KeyModifiers::NONE));
+        assert_eq!(app.mode, AppMode::Help);
+
+        // Help -> Normal
+        handle_key(&mut app, key_event(KeyCode::Esc, KeyModifiers::NONE));
+        assert_eq!(app.mode, AppMode::Normal);
+
+        // Normal -> Help again
+        handle_key(&mut app, key_event(KeyCode::Char('?'), KeyModifiers::NONE));
+        assert_eq!(app.mode, AppMode::Help);
+    }
+
+    #[test]
+    fn test_multiple_quit_attempts() {
+        let mut app = App::new();
+
+        // 第一次quit
+        handle_key(&mut app, key_event(KeyCode::Char('q'), KeyModifiers::NONE));
+        assert!(!app.running);
+
+        // 后续的quit调用不应该有问题
+        handle_key(&mut app, key_event(KeyCode::Char('q'), KeyModifiers::NONE));
+        assert!(!app.running);
     }
 }

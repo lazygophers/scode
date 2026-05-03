@@ -624,7 +624,7 @@ mod tests {
     #[tokio::test]
     async fn test_unsubscribe_does_not_affect_others() {
         let bus = MessageBus::with_default_capacity();
-        let mut rx1 = bus.subscribe();
+        let rx1 = bus.subscribe();
         let mut rx2 = bus.subscribe();
 
         // rx1 取消订阅

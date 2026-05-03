@@ -32,7 +32,7 @@ impl CommandHandler for PluginsCommand {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use scode_config::{PluginConfig, ScodeConfig};
+    use scode_config::ScodeConfig;
     use scode_core::bus::MessageBus;
 
     fn make_ctx<'a>(config: &'a ScodeConfig, bus: &'a MessageBus) -> CommandContext<'a> {
