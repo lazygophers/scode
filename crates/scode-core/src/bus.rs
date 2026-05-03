@@ -620,4 +620,146 @@ mod tests {
         assert!(matches!(e2, BusEvent::AssistantChunk { .. }));
         assert!(matches!(e3, BusEvent::AssistantDone));
     }
+
+    #[tokio::test]
+    async fn test_unsubscribe_does_not_affect_others() {
+        let bus = MessageBus::with_default_capacity();
+        let mut rx1 = bus.subscribe();
+        let mut rx2 = bus.subscribe();
+
+        // rx1 取消订阅
+        drop(rx1);
+
+        // rx2 应该仍然能接收消息
+        bus.publish(BusEvent::ConfigReloaded);
+        let event = rx2.recv().await.unwrap();
+        assert!(matches!(event, BusEvent::ConfigReloaded));
+    }
+
+    #[tokio::test]
+    async fn test_empty_tool_args() {
+        let bus = MessageBus::with_default_capacity();
+        let mut rx = bus.subscribe();
+
+        bus.publish(BusEvent::ToolCallRequested {
+            id: "call-1".to_string(),
+            name: "no_args".to_string(),
+            args: serde_json::json!({}),
+        });
+
+        let event = rx.recv().await.unwrap();
+        match event {
+            BusEvent::ToolCallRequested { id, name, args } => {
+                assert_eq!(id, "call-1");
+                assert_eq!(name, "no_args");
+                assert_eq!(args, serde_json::json!({}));
+            }
+            other => panic!("expected ToolCallRequested, got {:?}", other),
+        }
+    }
+
+    #[tokio::test]
+    async fn test_status_update_event() {
+        let bus = MessageBus::with_default_capacity();
+        let mut rx = bus.subscribe();
+
+        bus.publish(BusEvent::StatusUpdate {
+            message: "processing...".to_string(),
+        });
+
+        let event = rx.recv().await.unwrap();
+        match event {
+            BusEvent::StatusUpdate { message } => {
+                assert_eq!(message, "processing...");
+            }
+            other => panic!("expected StatusUpdate, got {:?}", other),
+        }
+    }
+
+    #[tokio::test]
+    async fn test_shutdown_idempotent() {
+        let bus = MessageBus::with_default_capacity();
+
+        // 多次调用 shutdown 不应该 panic
+        bus.shutdown();
+        bus.shutdown();
+        bus.shutdown();
+    }
+
+    #[tokio::test]
+    async fn test_large_message_content() {
+        let bus = MessageBus::with_default_capacity();
+        let mut rx = bus.subscribe();
+
+        let large_content = "x".repeat(10000);
+        bus.publish(BusEvent::UserMessage {
+            content: large_content.clone(),
+        });
+
+        let event = rx.recv().await.unwrap();
+        match event {
+            BusEvent::UserMessage { content } => {
+                assert_eq!(content.len(), 10000);
+            }
+            other => panic!("expected UserMessage, got {:?}", other),
+        }
+    }
+
+    #[tokio::test]
+    async fn test_special_characters_in_message() {
+        let bus = MessageBus::with_default_capacity();
+        let mut rx = bus.subscribe();
+
+        let special = "Hello\n世界\t🦀\r\n";
+        bus.publish(BusEvent::UserMessage {
+            content: special.to_string(),
+        });
+
+        let event = rx.recv().await.unwrap();
+        match event {
+            BusEvent::UserMessage { content } => {
+                assert_eq!(content, special);
+            }
+            other => panic!("expected UserMessage, got {:?}", other),
+        }
+    }
+
+    #[tokio::test]
+    async fn test_concurrent_publish() {
+        use std::sync::Arc;
+        let bus = Arc::new(MessageBus::with_default_capacity());
+        let mut rx = bus.subscribe();
+
+        // 并发发布多个消息
+        let handlers: Vec<_> = (0..10)
+            .map(|i| {
+                let bus = Arc::clone(&bus);
+                tokio::spawn(async move {
+                    bus.publish(BusEvent::StatusUpdate {
+                        message: format!("message-{}", i),
+                    });
+                })
+            })
+            .collect();
+
+        // 等待所有发布完成
+        for handler in handlers {
+            handler.await.unwrap();
+        }
+
+        // 验证至少收到了一些消息
+        let mut received = 0;
+        while let Ok(Some(_)) = tokio::time::timeout(
+            tokio::time::Duration::from_millis(100),
+            rx.recv(),
+        )
+        .await
+        {
+            received += 1;
+            if received >= 5 {
+                break;
+            }
+        }
+        assert!(received >= 5);
+    }
 }

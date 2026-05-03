@@ -93,4 +93,90 @@ count: 42
         let flat = flatten_yaml(&value);
         assert!(flat.is_empty());
     }
+
+    #[test]
+    fn test_flatten_with_booleans() {
+        let yaml_str = r#"
+enabled: true
+disabled: false
+"#;
+        let value: Value = serde_yaml::from_str(yaml_str).unwrap();
+        let flat = flatten_yaml(&value);
+
+        assert_eq!(flat.get("enabled").unwrap(), "true");
+        assert_eq!(flat.get("disabled").unwrap(), "false");
+    }
+
+    #[test]
+    fn test_flatten_with_null() {
+        let yaml_str = r#"
+empty: null
+"#;
+        let value: Value = serde_yaml::from_str(yaml_str).unwrap();
+        let flat = flatten_yaml(&value);
+
+        assert_eq!(flat.get("empty").unwrap(), "");
+    }
+
+    #[test]
+    fn test_flatten_with_sequence() {
+        let yaml_str = r#"
+items:
+  - apple
+  - banana
+  - cherry
+"#;
+        let value: Value = serde_yaml::from_str(yaml_str).unwrap();
+        let flat = flatten_yaml(&value);
+
+        // 序列被转换为 debug 格式
+        assert!(flat.contains_key("items"));
+    }
+
+    #[test]
+    fn test_flatten_deeply_nested() {
+        let yaml_str = r#"
+level1:
+  level2:
+    level3:
+      level4:
+        value: "deep"
+"#;
+        let value: Value = serde_yaml::from_str(yaml_str).unwrap();
+        let flat = flatten_yaml(&value);
+
+        assert_eq!(flat.get("level1.level2.level3.level4.value").unwrap(), "deep");
+    }
+
+    #[test]
+    fn test_flatten_with_non_string_keys() {
+        let yaml_str = r#"
+123: "numeric key"
+true: "boolean key"
+"#;
+        let value: Value = serde_yaml::from_str(yaml_str).unwrap();
+        let flat = flatten_yaml(&value);
+
+        // 非字符串键会被转换为它们的 debug 表示
+        assert!(flat.len() >= 2);
+    }
+
+    #[test]
+    fn test_flatten_mixed_types() {
+        let yaml_str = r#"
+string_value: "text"
+number_value: 42
+float_value: 3.14
+bool_value: true
+null_value: null
+"#;
+        let value: Value = serde_yaml::from_str(yaml_str).unwrap();
+        let flat = flatten_yaml(&value);
+
+        assert_eq!(flat.get("string_value").unwrap(), "text");
+        assert_eq!(flat.get("number_value").unwrap(), "42");
+        assert!(flat.contains_key("float_value"));
+        assert_eq!(flat.get("bool_value").unwrap(), "true");
+        assert_eq!(flat.get("null_value").unwrap(), "");
+    }
 }

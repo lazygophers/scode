@@ -12,6 +12,9 @@ use ratatui::Terminal;
 use scode_core::Result;
 use scode_core::ScodeError;
 
+#[cfg(test)]
+use pty::fork::Fork;
+
 // ──────────────────────────────────────────
 // Panic hook
 // ──────────────────────────────────────────
@@ -113,5 +116,84 @@ mod tests {
     fn test_install_panic_hook_does_not_panic() {
         // 调用 install_panic_hook 不应 panic
         install_panic_hook();
+    }
+
+    #[test]
+    fn test_install_panic_hook_multiple_times() {
+        // 多次安装panic hook应该是安全的
+        install_panic_hook();
+        install_panic_hook();
+        install_panic_hook();
+    }
+
+    // 条件编译的PTY测试（需要显式启用integration-tests feature）
+    #[test]
+    #[cfg(feature = "integration-tests")]
+    fn test_setup_and_restore_terminal_in_pty() {
+        use pty::fork::Fork;
+
+        // 尝试创建 PTY，如果失败则跳过测试（非交互式环境）
+        let fork = match Fork::new(file!()) {
+            Ok(f) => f,
+            Err(_) => {
+                // PTY 不可用，跳过测试
+                return;
+            }
+        };
+
+        if fork.is_child().is_ok() {
+            // 子进程：测试终端操作
+            match setup_terminal() {
+                Ok(mut terminal) => {
+                    // 终端初始化成功，休眠一小段时间
+                    std::thread::sleep(std::time::Duration::from_millis(100));
+
+                    // 测试恢复终端
+                    let result = restore_terminal(&mut terminal);
+
+                    if result.is_err() {
+                        // 恢复失败，退出码1
+                        std::process::exit(1);
+                    }
+
+                    // 成功，退出码0
+                    std::process::exit(0);
+                }
+                Err(_) => {
+                    // 终端初始化失败，退出码2
+                    std::process::exit(2);
+                }
+            }
+        } else {
+            // 父进程：等待子进程完成
+            let result = fork.wait();
+            assert!(result.is_ok());
+            let status = result.unwrap();
+            // 在Unix上，exit code 0表示成功
+            #[cfg(unix)]
+            assert_eq!(status, 0);
+        }
+    }
+
+    #[test]
+    fn test_error_messages_are_descriptive() {
+        // 测试错误消息的构造
+        use std::path::PathBuf;
+        let error = ScodeError::IoError {
+            message: "test error".to_string(),
+            path: Some(PathBuf::from("/test/path")),
+            source: None,
+        };
+
+        assert!(error.to_string().contains("test error"));
+    }
+
+    #[test]
+    fn test_terminal_size_struct() {
+        // 测试终端大小相关结构体
+        use ratatui::layout::Size;
+        let size = Size::new(80, 24);
+        assert_eq!(size.width, 80);
+        assert_eq!(size.height, 24);
     }
 }

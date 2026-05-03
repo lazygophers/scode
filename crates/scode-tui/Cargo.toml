@@ -22,3 +22,12 @@ tokio.workspace = true
 tracing.workspace = true
 unicode-width.workspace = true
 dirs = "5"
+
+[dev-dependencies]
+# 用于伪终端测试
+pty = "0.2"
+# 确保测试串行运行
+serial_test = "3.0"
+
+[features]
+integration-tests = []

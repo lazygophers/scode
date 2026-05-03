@@ -451,4 +451,98 @@ mod tests {
         assert!(app.running);
         assert_eq!(app.mode, AppMode::Normal);
     }
+
+    #[test]
+    fn test_ctrl_c_with_alt_modifier() {
+        let mut app = App::new();
+        // Ctrl+Alt+C 也应该退出（只要包含 CONTROL 修饰符）
+        handle_key(
+            &mut app,
+            key_event(KeyCode::Char('c'), KeyModifiers::CONTROL | KeyModifiers::ALT),
+        );
+        assert!(!app.running);
+    }
+
+    #[test]
+    fn test_ctrl_c_with_shift_modifier() {
+        let mut app = App::new();
+        // Ctrl+Shift+C 也应该退出
+        handle_key(
+            &mut app,
+            key_event(KeyCode::Char('c'), KeyModifiers::CONTROL | KeyModifiers::SHIFT),
+        );
+        assert!(!app.running);
+    }
+
+    #[test]
+    fn test_char_without_ctrl_does_not_quit() {
+        let mut app = App::new();
+        // 'c' 键没有 CONTROL 修饰符，不应该退出
+        handle_key(&mut app, key_event(KeyCode::Char('c'), KeyModifiers::NONE));
+        assert!(app.running);
+    }
+
+    #[test]
+    fn test_modifier_key_alone() {
+        let mut app = App::new();
+        // 单独的修饰键应该被忽略（使用 ScrollLock 作为示例）
+        handle_key(&mut app, key_event(KeyCode::ScrollLock, KeyModifiers::NONE));
+        assert!(app.running);
+    }
+
+    #[test]
+    fn test_multiple_quick_quit_attempts() {
+        let mut app = App::new();
+        // 多次退出尝试
+        handle_key(&mut app, key_event(KeyCode::Char('q'), KeyModifiers::NONE));
+        assert!(!app.running);
+        // 再次调用不应该有问题
+        handle_key(&mut app, key_event(KeyCode::Char('q'), KeyModifiers::NONE));
+        assert!(!app.running);
+    }
+
+    #[test]
+    fn test_mode_switching_sequence() {
+        let mut app = App::new();
+
+        // Normal -> Help
+        handle_key(&mut app, key_event(KeyCode::Char('?'), KeyModifiers::NONE));
+        assert_eq!(app.mode, AppMode::Help);
+
+        // Help -> Normal
+        handle_key(&mut app, key_event(KeyCode::Esc, KeyModifiers::NONE));
+        assert_eq!(app.mode, AppMode::Normal);
+
+        // Normal -> Help again
+        handle_key(&mut app, key_event(KeyCode::Char('?'), KeyModifiers::NONE));
+        assert_eq!(app.mode, AppMode::Help);
+    }
+
+    #[test]
+    fn test_unknown_key_codes() {
+        // 测试一些不太常见的键码
+        let key_codes = vec![
+            KeyCode::KeypadBegin,
+            KeyCode::ScrollLock,
+        ];
+
+        for key_code in key_codes {
+            let mut app = App::new();
+            handle_key(&mut app, key_event(key_code, KeyModifiers::NONE));
+            assert!(app.running);
+            assert_eq!(app.mode, AppMode::Normal);
+        }
+    }
+
+    #[test]
+    fn test_function_keys_in_normal_mode() {
+        let mut app = App::new();
+        // F1-F12 都应该被忽略
+        for f in 1..=12 {
+            let mut app = App::new();
+            handle_key(&mut app, key_event(KeyCode::F(f), KeyModifiers::NONE));
+            assert!(app.running);
+            assert_eq!(app.mode, AppMode::Normal);
+        }
+    }
 }

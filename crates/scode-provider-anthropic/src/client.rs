@@ -318,4 +318,113 @@ mod tests {
         let parsed: AnthropicErrorResponse = serde_json::from_str(body).unwrap();
         assert_eq!(parsed.error.error_type, "authentication_error");
     }
+
+    #[test]
+    fn test_build_request_with_empty_messages() {
+        let client = AnthropicClient::new("sk-test-key".to_string(), None);
+        let messages = vec![];
+        let result = client.build_request(&messages, &test_options());
+        // 空消息列表应该仍然能构建请求
+        assert!(result.is_ok());
+    }
+
+    #[test]
+    fn test_build_request_with_multiple_messages() {
+        let client = AnthropicClient::new("sk-test-key".to_string(), None);
+        let messages = vec![
+            Message::text(Role::User, "第一个消息"),
+            Message::text(Role::Assistant, "回复"),
+            Message::text(Role::User, "第二个消息"),
+        ];
+        let result = client.build_request(&messages, &test_options());
+        assert!(result.is_ok());
+    }
+
+    #[test]
+    fn test_build_request_temperature_boundary() {
+        let client = AnthropicClient::new("sk-test-key".to_string(), None);
+        let messages = vec![Message::text(Role::User, "test")];
+
+        // 测试温度边界值
+        for temp in [0.0, 0.5, 1.0] {
+            let options = ChatOptions {
+                model: "claude-sonnet-4-6".to_string(),
+                max_tokens: Some(1024),
+                temperature: Some(temp),
+                system_prompt: None,
+                tools: vec![],
+            };
+            let result = client.build_request(&messages, &options);
+            assert!(result.is_ok());
+        }
+    }
+
+    #[test]
+    fn test_build_request_with_system_prompt() {
+        let client = AnthropicClient::new("sk-test-key".to_string(), None);
+        let messages = vec![Message::text(Role::User, "test")];
+
+        let options = ChatOptions {
+            model: "claude-sonnet-4-6".to_string(),
+            max_tokens: Some(1024),
+            temperature: None,
+            system_prompt: Some("You are a helpful assistant.".to_string()),
+            tools: vec![],
+        };
+
+        let result = client.build_request(&messages, &options);
+        assert!(result.is_ok());
+    }
+
+    #[test]
+    fn test_build_request_base_url_trailing_slash() {
+        let client = AnthropicClient::new(
+            "sk-test-key".to_string(),
+            Some("https://api.example.com/v1/".to_string()),
+        );
+        assert_eq!(client.base_url, "https://api.example.com/v1");
+    }
+
+    #[test]
+    fn test_build_request_base_url_without_trailing_slash() {
+        let client = AnthropicClient::new(
+            "sk-test-key".to_string(),
+            Some("https://api.example.com/v1".to_string()),
+        );
+        assert_eq!(client.base_url, "https://api.example.com/v1");
+    }
+
+    #[test]
+    fn test_error_response_parsing_invalid_json() {
+        let body = r#"{"invalid": "json"}"#;
+        let parsed: std::result::Result<AnthropicErrorResponse, serde_json::Error> = serde_json::from_str(body);
+        assert!(parsed.is_err());
+    }
+
+    #[test]
+    fn test_error_response_with_extra_fields() {
+        let body = r#"{"type":"error","error":{"type":"invalid_request_error","message":"Invalid request","details":"extra field"}}"#;
+        let parsed: AnthropicErrorResponse = serde_json::from_str(body).unwrap();
+        assert_eq!(parsed.error.error_type, "invalid_request_error");
+        assert_eq!(parsed.error.message, "Invalid request");
+    }
+
+    #[test]
+    fn test_build_request_max_tokens_variations() {
+        let client = AnthropicClient::new("sk-test-key".to_string(), None);
+        let messages = vec![Message::text(Role::User, "test")];
+
+        // 测试不同的 max_tokens 值
+        for max_tokens in [1, 1024, 4096, 8192] {
+            let options = ChatOptions {
+                model: "claude-sonnet-4-6".to_string(),
+                max_tokens: Some(max_tokens),
+                temperature: None,
+                system_prompt: None,
+                tools: vec![],
+            };
+            let result = client.build_request(&messages, &options);
+            assert!(result.is_ok());
+        }
+    }
 }

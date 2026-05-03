@@ -32,7 +32,7 @@ impl CommandHandler for PluginsCommand {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use scode_config::ScodeConfig;
+    use scode_config::{PluginConfig, ScodeConfig};
     use scode_core::bus::MessageBus;
 
     fn make_ctx<'a>(config: &'a ScodeConfig, bus: &'a MessageBus) -> CommandContext<'a> {
@@ -72,5 +72,87 @@ mod tests {
             }
             other => panic!("expected Messages, got {:?}", other),
         }
+    }
+
+    #[test]
+    fn test_plugins_with_empty_list() {
+        let mut config = ScodeConfig::default();
+        config.plugins.enabled = vec![];
+        let bus = MessageBus::with_default_capacity();
+        let mut ctx = make_ctx(&config, &bus);
+        let cmd = PluginsCommand;
+        let result = cmd.execute("", &mut ctx).unwrap();
+        match result {
+            CommandResult::Messages(lines) => {
+                assert!(lines[0].contains("Loaded plugins"));
+                assert!(lines.join("\n").contains("no plugins enabled"));
+            }
+            other => panic!("expected Messages, got {:?}", other),
+        }
+    }
+
+    #[test]
+    fn test_plugins_with_multiple_plugins() {
+        let mut config = ScodeConfig::default();
+        config.plugins.enabled = vec![
+            "plugin-one".to_string(),
+            "plugin-two".to_string(),
+            "plugin-three".to_string(),
+        ];
+        let bus = MessageBus::with_default_capacity();
+        let mut ctx = make_ctx(&config, &bus);
+        let cmd = PluginsCommand;
+        let result = cmd.execute("", &mut ctx).unwrap();
+        match result {
+            CommandResult::Messages(lines) => {
+                let joined = lines.join("\n");
+                assert!(joined.contains("plugin-one"));
+                assert!(joined.contains("plugin-two"));
+                assert!(joined.contains("plugin-three"));
+            }
+            other => panic!("expected Messages, got {:?}", other),
+        }
+    }
+
+    #[test]
+    fn test_plugins_ignores_args() {
+        let config = ScodeConfig::default();
+        let bus = MessageBus::with_default_capacity();
+        let mut ctx = make_ctx(&config, &bus);
+        let cmd = PluginsCommand;
+        // 参数应该被忽略
+        let result = cmd.execute("arg1 arg2", &mut ctx).unwrap();
+        match result {
+            CommandResult::Messages(lines) => {
+                assert!(!lines.is_empty());
+            }
+            other => panic!("expected Messages, got {:?}", other),
+        }
+    }
+
+    #[test]
+    fn test_plugins_output_format() {
+        let mut config = ScodeConfig::default();
+        config.plugins.enabled = vec!["test-plugin".to_string()];
+        let bus = MessageBus::with_default_capacity();
+        let mut ctx = make_ctx(&config, &bus);
+        let cmd = PluginsCommand;
+        let result = cmd.execute("", &mut ctx).unwrap();
+        match result {
+            CommandResult::Messages(lines) => {
+                // 第一行应该是标题
+                assert!(lines[0].starts_with("Loaded plugins"));
+                // 插件行应该有缩进
+                assert!(lines[1].starts_with("  -"));
+            }
+            other => panic!("expected Messages, got {:?}", other),
+        }
+    }
+
+    #[test]
+    fn test_plugins_command_handler_trait() {
+        // 验证 PluginsCommand 实现了 CommandHandler trait
+        fn _assert_handler<H: CommandHandler>(_handler: H) {}
+        _assert_handler(PluginsCommand);
     }
 }

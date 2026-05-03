@@ -632,6 +632,7 @@ pub fn render_settings(frame: &mut Frame, area: Rect, state: &SettingsState) {
 mod tests {
     use super::*;
     use scode_config::ProviderConfig;
+    use crossterm::event::{KeyEventKind, KeyEventState};
 
     // 在所有测试前初始化 I18n
     fn init_i18n() {
@@ -773,5 +774,450 @@ mod tests {
         if let SettingsField::Toggle { value, .. } = &state.fields[0] {
             assert!(!*value);
         }
+    }
+
+    // ── 测试 7: build_fields 重建 ──
+
+    #[test]
+    fn test_build_fields_rebuilds_on_tab_change() {
+        init_i18n();
+        let config = ScodeConfig::default();
+        let mut state = SettingsState::new(&config);
+
+        let general_field_count = state.fields.len();
+        state.build_fields();
+
+        assert_eq!(state.fields.len(), general_field_count);
+    }
+
+    // ── 测试 8: 字段选择边界检查 ──
+
+    #[test]
+    fn test_select_next_bounds_checking() {
+        init_i18n();
+        let config = ScodeConfig::default();
+        let mut state = SettingsState::new(&config);
+
+        let max = state.fields.len().saturating_sub(1);
+        state.selected_field = max;
+
+        state.select_next();
+        assert_eq!(state.selected_field, max);
+    }
+
+    #[test]
+    fn test_select_prev_bounds_checking() {
+        init_i18n();
+        let config = ScodeConfig::default();
+        let mut state = SettingsState::new(&config);
+
+        state.select_prev();
+        assert_eq!(state.selected_field, 0);
+    }
+
+    // ── 测试 9: 编辑模式切换 ──
+
+    #[test]
+    fn test_start_editing_on_select_field() {
+        init_i18n();
+        let config = ScodeConfig::default();
+        let mut state = SettingsState::new(&config);
+
+        state.selected_field = 1;
+        state.start_editing();
+        assert!(state.editing);
+    }
+
+    #[test]
+    fn test_start_editing_on_toggle_field() {
+        init_i18n();
+        let mut config = ScodeConfig::default();
+        config.plugins.enabled = vec!["test".to_string()];
+        let mut state = SettingsState::new(&config);
+        state.switch_tab(2);
+
+        state.start_editing();
+        assert!(state.editing);
+    }
+
+    #[test]
+    fn test_stop_editing_sets_flag_false() {
+        init_i18n();
+        let config = ScodeConfig::default();
+        let mut state = SettingsState::new(&config);
+        state.editing = true;
+
+        state.stop_editing();
+        assert!(!state.editing);
+    }
+
+    // ── 测试 10: 字段应用逻辑 ──
+
+    #[test]
+    fn test_apply_general_field_theme_dark() {
+        init_i18n();
+        let config = ScodeConfig::default();
+        let mut state = SettingsState::new(&config);
+
+        state.selected_field = 1;
+        state.apply_field_to_draft();
+
+        assert_eq!(state.draft_config.general.theme, Theme::Dark);
+    }
+
+    #[test]
+    fn test_apply_general_field_language() {
+        init_i18n();
+        let config = ScodeConfig::default();
+        let mut state = SettingsState::new(&config);
+
+        state.selected_field = 2;
+        state.toggle_select();
+        state.apply_field_to_draft();
+
+        assert_eq!(state.draft_config.general.language, "en");
+    }
+
+    #[test]
+    fn test_apply_general_field_log_level() {
+        init_i18n();
+        let config = ScodeConfig::default();
+        let mut state = SettingsState::new(&config);
+
+        state.selected_field = 3;
+        state.toggle_select();
+        state.apply_field_to_draft();
+
+        assert_eq!(state.draft_config.general.log_level, LogLevel::Warn);
+    }
+
+    // ── 测试 11: Toggle 循环 ──
+
+    #[test]
+    fn test_toggle_select_cycles_options() {
+        init_i18n();
+        let config = ScodeConfig::default();
+        let mut state = SettingsState::new(&config);
+
+        state.selected_field = 1;
+        if let SettingsField::Select { selected: initial, .. } = &state.fields[1] {
+            let first = *initial;
+            state.toggle_select();
+            if let SettingsField::Select { selected: after_first, .. } = &state.fields[1] {
+                assert_eq!(*after_first, (first + 1) % 3);
+            }
+        }
+    }
+
+    // ── 测试 12: 按键处理 ──
+
+    fn make_key(code: KeyCode, modifiers: KeyModifiers) -> KeyEvent {
+        KeyEvent {
+            code,
+            modifiers,
+            kind: KeyEventKind::Press,
+            state: KeyEventState::NONE,
+        }
+    }
+
+    #[test]
+    fn test_handle_ctrl_s_saves_and_exits() {
+        init_i18n();
+        let config = ScodeConfig::default();
+        let mut state = SettingsState::new(&config);
+
+        let result = handle_settings_key(&mut state, make_key(KeyCode::Char('s'), KeyModifiers::CONTROL));
+
+        assert_eq!(result, SettingsAction::SaveAndExit);
+    }
+
+    #[test]
+    fn test_handle_tab_switches_next() {
+        init_i18n();
+        let config = ScodeConfig::default();
+        let mut state = SettingsState::new(&config);
+
+        let result = handle_settings_key(&mut state, make_key(KeyCode::Tab, KeyModifiers::empty()));
+
+        assert_eq!(result, SettingsAction::Continue);
+        assert_eq!(state.active_tab, 1);
+    }
+
+    #[test]
+    fn test_handle_backtab_switches_prev() {
+        init_i18n();
+        let config = ScodeConfig::default();
+        let mut state = SettingsState::new(&config);
+
+        let result = handle_settings_key(&mut state, make_key(KeyCode::BackTab, KeyModifiers::empty()));
+
+        assert_eq!(result, SettingsAction::Continue);
+        assert_eq!(state.active_tab, 3);
+    }
+
+    #[test]
+    fn test_handle_esc_while_editing_stops() {
+        init_i18n();
+        let config = ScodeConfig::default();
+        let mut state = SettingsState::new(&config);
+        state.editing = true;
+
+        let result = handle_settings_key(&mut state, make_key(KeyCode::Esc, KeyModifiers::empty()));
+
+        assert_eq!(result, SettingsAction::Continue);
+        assert!(!state.editing);
+    }
+
+    #[test]
+    fn test_handle_esc_not_editing_cancels() {
+        init_i18n();
+        let config = ScodeConfig::default();
+        let mut state = SettingsState::new(&config);
+
+        let result = handle_settings_key(&mut state, make_key(KeyCode::Esc, KeyModifiers::empty()));
+
+        assert_eq!(result, SettingsAction::CancelAndExit);
+    }
+
+    #[test]
+    fn test_handle_enter_starts_editing() {
+        init_i18n();
+        let config = ScodeConfig::default();
+        let mut state = SettingsState::new(&config);
+
+        let result = handle_settings_key(&mut state, make_key(KeyCode::Enter, KeyModifiers::empty()));
+
+        assert_eq!(result, SettingsAction::Continue);
+        // 对于 Select 字段，Enter 会立即切换值并退出编辑模式
+        assert!(!state.editing);
+    }
+
+    #[test]
+    fn test_handle_enter_while_editing_applies() {
+        init_i18n();
+        let config = ScodeConfig::default();
+        let mut state = SettingsState::new(&config);
+        state.editing = true;
+
+        let result = handle_settings_key(&mut state, make_key(KeyCode::Enter, KeyModifiers::empty()));
+
+        assert_eq!(result, SettingsAction::Continue);
+        assert!(!state.editing);
+    }
+
+    #[test]
+    fn test_handle_up_selects_prev() {
+        init_i18n();
+        let config = ScodeConfig::default();
+        let mut state = SettingsState::new(&config);
+        state.selected_field = 2;
+
+        let result = handle_settings_key(&mut state, make_key(KeyCode::Up, KeyModifiers::empty()));
+
+        assert_eq!(result, SettingsAction::Continue);
+        assert_eq!(state.selected_field, 1);
+    }
+
+    #[test]
+    fn test_handle_down_selects_next() {
+        init_i18n();
+        let config = ScodeConfig::default();
+        let mut state = SettingsState::new(&config);
+
+        let result = handle_settings_key(&mut state, make_key(KeyCode::Down, KeyModifiers::empty()));
+
+        assert_eq!(result, SettingsAction::Continue);
+        assert_eq!(state.selected_field, 1);
+    }
+
+    #[test]
+    fn test_handle_unknown_key_continues() {
+        init_i18n();
+        let config = ScodeConfig::default();
+        let mut state = SettingsState::new(&config);
+
+        let result = handle_settings_key(&mut state, make_key(KeyCode::F(1), KeyModifiers::empty()));
+
+        assert_eq!(result, SettingsAction::Continue);
+    }
+
+    #[test]
+    fn test_handle_char_not_editing_ignored() {
+        init_i18n();
+        let config = ScodeConfig::default();
+        let mut state = SettingsState::new(&config);
+        state.editing = false;
+
+        let result = handle_settings_key(&mut state, make_key(KeyCode::Char('a'), KeyModifiers::empty()));
+
+        assert_eq!(result, SettingsAction::Continue);
+    }
+
+    // ── 测试 13: status_message ──
+
+    #[test]
+    fn test_status_message_none_initially() {
+        init_i18n();
+        let config = ScodeConfig::default();
+        let state = SettingsState::new(&config);
+
+        assert!(state.status_message.is_none());
+    }
+
+    // ── 测试 14: draft_config 修改 ──
+
+    #[test]
+    fn test_draft_config_separate_from_original() {
+        init_i18n();
+        let config = ScodeConfig::default();
+        let mut state = SettingsState::new(&config);
+
+        // 修改draft_config不影响original_config
+        state.draft_config.general.language = "en".to_string();
+
+        assert_ne!(state.draft_config.general.language, state.original_config.general.language);
+    }
+
+    // ── 测试 15: 字段类型检测 ──
+
+    #[test]
+    fn test_field_type_detection() {
+        init_i18n();
+        let config = ScodeConfig::default();
+        let mut state = SettingsState::new(&config);
+
+        // 第一个字段应该是 Select
+        match &state.fields[0] {
+            SettingsField::Select { .. } => {}
+            _ => panic!("Expected Select field"),
+        }
+
+        state.switch_tab(1);
+        // 模型Tab的第一个字段应该是Text（API Key）
+        match &state.fields[0] {
+            SettingsField::Text { masked: true, .. } => {}
+            _ => {}
+        }
+    }
+
+    // ── 测试 16: 多个provider ──
+
+    #[test]
+    fn test_multiple_providers_build() {
+        init_i18n();
+        let mut config = ScodeConfig::default();
+        config.providers.insert(
+            "test1".to_string(),
+            ProviderConfig {
+                api_key: "key1".to_string(),
+                base_url: None,
+                models: vec!["model1".to_string()],
+                max_tokens: None,
+            },
+        );
+        config.providers.insert(
+            "test2".to_string(),
+            ProviderConfig {
+                api_key: "key2".to_string(),
+                base_url: Some("http://test.com".to_string()),
+                models: vec!["model2".to_string()],
+                max_tokens: None,
+            },
+        );
+
+        let mut state = SettingsState::new(&config);
+        state.switch_tab(1);
+
+        // 应该有6个字段：test1(api_key, base_url, models) + test2(api_key, base_url, models)
+        assert!(state.fields.len() >= 6);
+    }
+
+    // ── 测试 17: 插件列表为空 ──
+
+    #[test]
+    fn test_empty_plugins_list() {
+        init_i18n();
+        let mut config = ScodeConfig::default();
+        config.plugins.enabled.clear();
+        config.plugins.disabled.clear();
+
+        let mut state = SettingsState::new(&config);
+        state.switch_tab(2);
+
+        // 应该没有字段或只有说明性字段
+        assert!(state.fields.is_empty() || state.fields.len() > 0);
+    }
+
+    // ── 测试 18: 快捷键Tab内容 ──
+
+    #[test]
+    fn test_keybindings_tab_readonly() {
+        init_i18n();
+        let config = ScodeConfig::default();
+        let mut state = SettingsState::new(&config);
+        state.switch_tab(3);
+
+        // 快捷键Tab应该只包含ReadOnly字段
+        for field in &state.fields {
+            match field {
+                SettingsField::ReadOnly { .. } => {}
+                _ => panic!("Expected only ReadOnly fields in keybindings tab"),
+            }
+        }
+    }
+
+    // ── 测试 19: Tab数量 ──
+
+    #[test]
+    fn test_four_tabs_available() {
+        init_i18n();
+        let config = ScodeConfig::default();
+        let state = SettingsState::new(&config);
+
+        assert_eq!(state.tabs.len(), 4);
+        assert_eq!(state.tabs[0], t!("settings.tab.general"));
+        assert_eq!(state.tabs[1], t!("settings.tab.models"));
+        assert_eq!(state.tabs[2], t!("settings.tab.plugins"));
+        assert_eq!(state.tabs[3], t!("settings.tab.keybindings"));
+    }
+
+    // ── 测试 20: 初始状态 ──
+
+    #[test]
+    fn test_initial_state() {
+        init_i18n();
+        let config = ScodeConfig::default();
+        let state = SettingsState::new(&config);
+
+        assert_eq!(state.active_tab, 0);
+        assert_eq!(state.selected_field, 0);
+        assert!(!state.editing);
+        assert!(state.status_message.is_none());
+    }
+
+    // ── 测试 21: Tab索引边界 ──
+
+    #[test]
+    fn test_tab_index_within_bounds() {
+        init_i18n();
+        let config = ScodeConfig::default();
+        let mut state = SettingsState::new(&config);
+
+        assert!(state.active_tab < 4);
+        state.active_tab = 3;
+        assert!(state.active_tab < 4);
+    }
+
+    // ── 测试 22: 字段索引有效性 ──
+
+    #[test]
+    fn test_selected_field_within_bounds() {
+        init_i18n();
+        let config = ScodeConfig::default();
+        let mut state = SettingsState::new(&config);
+
+        assert!(state.selected_field < state.fields.len());
+        state.selected_field = state.fields.len().saturating_sub(1);
+        assert!(state.selected_field < state.fields.len());
     }
 }

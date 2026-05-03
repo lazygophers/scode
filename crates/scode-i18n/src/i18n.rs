@@ -338,4 +338,50 @@ app:
         assert_eq!(I18n::get("nonexistent.key"), "nonexistent.key");
         let _ = I18n::set_locale("zh-CN");
     }
+
+    #[test]
+    fn test_get_with_empty_args() {
+        let _ = I18n::init("zh-CN");
+        let _ = I18n::set_locale("zh-CN");
+        assert_eq!(I18n::get_with("app.name", &[]), "scode");
+    }
+
+    #[test]
+    fn test_get_with_no_placeholders() {
+        let _ = I18n::init("zh-CN");
+        let _ = I18n::set_locale("zh-CN");
+        // 即使没有占位符，get_with 也应该正常工作
+        assert_eq!(I18n::get_with("app.name", &[("key", "value")]), "scode");
+    }
+
+    #[test]
+    fn test_multiple_set_locale_calls() {
+        let _ = I18n::init("zh-CN");
+        let _ = I18n::set_locale("zh-CN");
+        assert_eq!(I18n::current_locale(), "zh-CN");
+
+        let _ = I18n::set_locale("en");
+        assert_eq!(I18n::current_locale(), "en");
+
+        let _ = I18n::set_locale("zh-CN");
+        assert_eq!(I18n::current_locale(), "zh-CN");
+    }
+
+    #[test]
+    fn test_get_returns_key_for_unknown_locale() {
+        let _ = I18n::init("zh-CN");
+        let _ = I18n::set_locale("zh-CN");
+        // 切换到一个不存在的 locale 后再切换回来
+        let _ = I18n::set_locale("fr-FR");
+        let _ = I18n::set_locale("zh-CN");
+        assert_eq!(I18n::get("app.name"), "scode");
+    }
+
+    #[test]
+    fn test_empty_interpolation() {
+        let _ = I18n::init("zh-CN");
+        let _ = I18n::set_locale("zh-CN");
+        // 空字符串插值
+        assert_eq!(I18n::get_with("app.name", &[("", "")]), "scode");
+    }
 }
