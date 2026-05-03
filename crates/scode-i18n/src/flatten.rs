@@ -145,7 +145,10 @@ level1:
         let value: Value = serde_yaml::from_str(yaml_str).unwrap();
         let flat = flatten_yaml(&value);
 
-        assert_eq!(flat.get("level1.level2.level3.level4.value").unwrap(), "deep");
+        assert_eq!(
+            flat.get("level1.level2.level3.level4.value").unwrap(),
+            "deep"
+        );
     }
 
     #[test]

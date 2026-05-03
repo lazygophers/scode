@@ -749,11 +749,8 @@ mod tests {
 
         // 验证至少收到了一些消息
         let mut received = 0;
-        while let Ok(Some(_)) = tokio::time::timeout(
-            tokio::time::Duration::from_millis(100),
-            rx.recv(),
-        )
-        .await
+        while let Ok(Some(_)) =
+            tokio::time::timeout(tokio::time::Duration::from_millis(100), rx.recv()).await
         {
             received += 1;
             if received >= 5 {

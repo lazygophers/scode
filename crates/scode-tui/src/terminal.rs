@@ -250,11 +250,7 @@ mod tests {
         // 2. 离开备用屏幕
         // 3. 显示光标
 
-        let steps = vec![
-            "disable_raw_mode",
-            "leave_alternate_screen",
-            "show_cursor",
-        ];
+        let steps = vec!["disable_raw_mode", "leave_alternate_screen", "show_cursor"];
 
         assert_eq!(steps.len(), 3);
         assert_eq!(steps[0], "disable_raw_mode");

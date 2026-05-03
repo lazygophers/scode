@@ -397,7 +397,8 @@ mod tests {
     #[test]
     fn test_error_response_parsing_invalid_json() {
         let body = r#"{"invalid": "json"}"#;
-        let parsed: std::result::Result<AnthropicErrorResponse, serde_json::Error> = serde_json::from_str(body);
+        let parsed: std::result::Result<AnthropicErrorResponse, serde_json::Error> =
+            serde_json::from_str(body);
         assert!(parsed.is_err());
     }
 

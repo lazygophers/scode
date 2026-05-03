@@ -18,9 +18,10 @@
 ## 当前焦点
 
 **进行中任务**: 无
-**可并行任务**: 无
-**阻塞项**: 无
-**状态**: ✅ Phase 0.1 全部完成！
+**下一步**: #32 LLM 调用链端到端串联（修复 boxed 方法 + conversation_loop）, #33 Markdown Renderer 注册
+**可并行任务**: #32 和 #33 可并行
+**阻塞项**: #34 OpenAI Provider 被 #32 阻塞; #35/#36/#38 被 #37 权限系统阻塞
+**状态**: 🔄 Phase 0.1 核心补丁 + Phase 0.2 展开中
 
 ---
 
@@ -231,17 +232,67 @@
   - [x] 代码质量检查（clippy + fmt）
   - [x] 验收: `cargo test --workspace` 全部通过
 
+### B22 — Phase 0.1 修复（LLM 调用链 + Renderer 注册）
+
+- [ ] #32 LLM 调用链端到端串联 — [spec](specs/32-LLM调用链端到端串联.md) | 依赖: #18, #07, #11, #13, #30
+  - [ ] 修复 LlmProviderPlugin::chat_boxed/models_boxed 的 RPITIT 生命周期问题
+  - [ ] 修复 ToolProviderPlugin::execute_boxed 的 RPITIT 生命周期问题
+  - [ ] conversation_loop.rs 实现完整 LLM 调用链（context 组装 + 滑动窗口 + chat + 流式消费）
+  - [ ] 实现 message_flow 更新（用户消息、命令结果、助手流式回复）
+  - [ ] 实现 CommandResult::ClearScreen 分支
+  - [ ] 验收: `cargo run` 启动后能与 Anthropic API 进行实际多轮对话
+
+- [ ] #33 Markdown Renderer 注册 — [spec](specs/33-Markdown-Renderer注册.md) | 依赖: #19, #20, #30
+  - [ ] MarkdownRenderer 实现 Plugin trait
+  - [ ] scode-render crate 添加 register_markdown_renderer() 函数
+  - [ ] startup.rs 取消注释并调用该注册函数
+  - [ ] 验收: `/plugins` 命令列出 renderer-markdown
+
+### B23~B28 — Phase 0.2 编程工具链
+
+- [B] #34 OpenAI Provider — [spec](specs/34-OpenAI-Provider.md) | 依赖: #32
+  - [ ] 新建 scode-provider-openai crate
+  - [ ] 实现 OpenAI Chat Completions API + SSE + function calling
+  - [ ] register_openai() 注册函数
+  - [ ] 验收: 配置 OpenAI API key 后可对话
+
+- [ ] #37 权限审批系统 — [spec](specs/37-权限审批系统.md) | 依赖: #06, #07, #08, #09
+  - [ ] PermissionManager（auto/ask/deny 三级权限）
+  - [ ] TUI 审批弹窗
+  - [ ] BusEvent 扩展（PermissionRequest/Response）
+  - [ ] 验收: 工具调用时弹出审批框
+
+- [B] #35 文件操作工具 — [spec](specs/35-文件操作工具.md) | 依赖: #37
+  - [ ] 新建 scode-tool-fs crate
+  - [ ] 工具: read_file, write_file, edit_file, list_directory
+  - [ ] 验收: LLM 调用 write_file 创建文件
+
+- [B] #36 Shell 执行工具 — [spec](specs/36-Shell执行工具.md) | 依赖: #37
+  - [ ] 新建 scode-tool-shell crate
+  - [ ] 工具: execute_command（超时、取消、流式输出）
+  - [ ] 验收: LLM 执行 `ls` 返回目录列表
+
+- [B] #38 Git 集成 — [spec](specs/38-Git集成.md) | 依赖: #37
+  - [ ] 新建 scode-tool-git crate（git2）
+  - [ ] 工具: git_status, git_diff, git_commit, git_log
+  - [ ] 验收: LLM 查看 git status 并创建 commit
+
+- [ ] #39 LSP 集成基础 — [spec](specs/39-LSP集成基础.md) | 依赖: #06, #07, #09
+  - [ ] 新建 scode-tool-lsp crate
+  - [ ] 工具: lsp_goto_definition, lsp_find_references, lsp_diagnostics
+  - [ ] 验收: 在 Rust 项目中查询符号定义返回正确位置
+
 ---
 
 ## 完成统计
 
 | 指标 | 值 |
 |------|------|
-| 总任务数 | 31 |
-| 已完成 `[x]` | 24 |
+| 总任务数 | 39 |
+| 已完成 `[x]` | 31 |
 | 进行中 `[~]` | 0 |
-| 待开发 `[ ]` | 0 |
-| 阻塞中 `[B]` | 0 |
-| 完成率 | 100% |
+| 待开发 `[ ]` | 4 (#32, #33, #37, #39) |
+| 阻塞中 `[B]` | 4 (#34, #35, #36, #38) |
+| 完成率 | 79% |
 | 启动日期 | 2026-05-02 |
-| 完成日期 | 2026-05-03 |
+| Phase 0.1 完成日期 | 待 #32, #33 完成 |

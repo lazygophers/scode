@@ -144,7 +144,7 @@ fn ac_10_anthropic_plugin_registers() {
     let mut registry = PluginRegistry::new();
     let config = scode_config::ScodeConfig::default();
 
-    let result = register_anthropic(&mut registry, &config);
+    let result = register_anthropic(&mut registry, &config, "anthropic");
     assert!(result.is_ok());
 }
 
@@ -157,7 +157,7 @@ fn ac_11_plugin_init_failure_non_fatal() {
 
     let mut registry = PluginRegistry::new();
     let config = ScodeConfig::default();
-    register_anthropic(&mut registry, &config).unwrap();
+    register_anthropic(&mut registry, &config, "anthropic").unwrap();
 
     // 用空配置初始化（无 API key），应 warn 但不 panic
     // init_all 可能返回错误，但不应 panic

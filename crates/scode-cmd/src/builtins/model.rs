@@ -7,8 +7,9 @@ use crate::types::{CommandContext, CommandHandler, CommandResult};
 
 /// /model 命令处理器
 ///
-/// - `/model` → 显示当前模型名称
-/// - `/model <name>` → 切换到指定模型，通过 MessageBus 发布 `BusEvent::ModelChanged`
+/// - `/model` → 显示当前 provider/model
+/// - `/model list` → 列出所有 provider 的所有可用模型
+/// - `/model <provider/model>` → 切换到指定模型
 pub struct ModelCommand;
 
 impl CommandHandler for ModelCommand {
@@ -16,20 +17,35 @@ impl CommandHandler for ModelCommand {
         let args = args.trim();
 
         if args.is_empty() {
-            // 显示当前模型
             let current = &ctx.config.general.default_model;
             let msg = format!("Current model: {}", current);
             Ok(CommandResult::Message(msg))
+        } else if args == "list" {
+            let models = ctx.config.list_all_models();
+            if models.is_empty() {
+                return Ok(CommandResult::Message("No models configured.".to_string()));
+            }
+            let current = &ctx.config.general.default_model;
+            let lines: Vec<String> = models
+                .iter()
+                .map(|m| {
+                    if m == current {
+                        format!("  * {}", m)
+                    } else {
+                        format!("    {}", m)
+                    }
+                })
+                .collect();
+            let msg = format!("Available models:\n{}", lines.join("\n"));
+            Ok(CommandResult::Message(msg))
         } else {
-            // 切换模型
-            let model_id = args.to_string();
+            let model_ref = args.to_string();
 
-            // 通过消息总线通知模型切换
             ctx.bus.publish(BusEvent::ModelChanged {
-                model_id: model_id.clone(),
+                model_id: model_ref.clone(),
             });
 
-            let msg = format!("Switched to model: {}", model_id);
+            let msg = format!("Switched to model: {}", model_ref);
             Ok(CommandResult::Message(msg))
         }
     }
@@ -58,7 +74,25 @@ mod tests {
         let result = cmd.execute("", &mut ctx).unwrap();
         match result {
             CommandResult::Message(msg) => {
-                assert!(msg.contains(&config.general.default_model));
+                assert!(msg.contains("anthropic/claude-sonnet-4-6"));
+            }
+            other => panic!("expected Message, got {:?}", other),
+        }
+    }
+
+    #[test]
+    fn test_model_list() {
+        let (config, bus) = make_ctx();
+        let mut ctx = CommandContext {
+            config: &config,
+            bus: &bus,
+        };
+        let cmd = ModelCommand;
+        let result = cmd.execute("list", &mut ctx).unwrap();
+        match result {
+            CommandResult::Message(msg) => {
+                assert!(msg.contains("Available models:"));
+                assert!(msg.contains("anthropic/claude-sonnet-4-6"));
             }
             other => panic!("expected Message, got {:?}", other),
         }
@@ -73,21 +107,19 @@ mod tests {
         };
         let mut rx = bus.subscribe();
 
-        // 切换模型
         let cmd = ModelCommand;
-        let result = cmd.execute("claude-3-opus", &mut ctx).unwrap();
+        let result = cmd.execute("openai/gpt-4o", &mut ctx).unwrap();
         match result {
             CommandResult::Message(msg) => {
-                assert!(msg.contains("claude-3-opus"));
+                assert!(msg.contains("openai/gpt-4o"));
             }
             other => panic!("expected Message, got {:?}", other),
         }
 
-        // 验证事件已发布
         let event = rx.recv().await.unwrap();
         match event {
             BusEvent::ModelChanged { model_id } => {
-                assert_eq!(model_id, "claude-3-opus");
+                assert_eq!(model_id, "openai/gpt-4o");
             }
             other => panic!("expected ModelChanged, got {:?}", other),
         }

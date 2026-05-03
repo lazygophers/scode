@@ -30,6 +30,13 @@ pub struct ScodeConfig {
     pub keybindings: KeybindingsConfig,
 }
 
+/// 解析 "provider_name/model_id" 格式的模型引用
+#[derive(Debug, Clone, PartialEq)]
+pub struct ModelRef {
+    pub provider_name: String,
+    pub model_id: String,
+}
+
 impl ScodeConfig {
     /// 从 YAML 字符串反序列化为配置
     pub fn from_yaml_str(s: &str) -> Result<Self> {
@@ -46,6 +53,96 @@ impl ScodeConfig {
             source: Some(Box::new(e)),
         })
     }
+
+    /// 解析 "provider_name/model_id" 格式字符串
+    pub fn parse_model_ref(s: &str) -> Result<ModelRef> {
+        let parts: Vec<&str> = s.splitn(2, '/').collect();
+        if parts.len() != 2 || parts[0].is_empty() || parts[1].is_empty() {
+            return Err(ScodeError::ConfigError {
+                message: format!(
+                    "invalid model reference '{}': expected format 'provider_name/model_id'",
+                    s
+                ),
+                source: None,
+            });
+        }
+        Ok(ModelRef {
+            provider_name: parts[0].to_string(),
+            model_id: parts[1].to_string(),
+        })
+    }
+
+    /// 解析 default_model 并返回对应的 (provider_name, provider_config, model_id)
+    pub fn resolve_active_provider(&self) -> Result<(&str, &ProviderConfig, &str)> {
+        let model_ref = Self::parse_model_ref(&self.general.default_model)?;
+        let (name, config) = self
+            .providers
+            .get_key_value(&model_ref.provider_name)
+            .ok_or_else(|| ScodeError::ConfigError {
+                message: format!(
+                    "provider '{}' referenced in default_model not found in providers config",
+                    model_ref.provider_name
+                ),
+                source: None,
+            })?;
+        Ok((
+            name.as_str(),
+            config,
+            &self.general.default_model[name.len() + 1..],
+        ))
+    }
+
+    /// 校验配置完整性
+    pub fn validate(&self) -> Result<()> {
+        let model_ref = Self::parse_model_ref(&self.general.default_model)?;
+
+        let provider_config = self
+            .providers
+            .get(&model_ref.provider_name)
+            .ok_or_else(|| ScodeError::ConfigError {
+                message: format!(
+                    "default_model references provider '{}', but it is not defined in providers",
+                    model_ref.provider_name
+                ),
+                source: None,
+            })?;
+
+        if !provider_config.models.is_empty()
+            && !provider_config.models.contains(&model_ref.model_id)
+        {
+            return Err(ScodeError::ConfigError {
+                message: format!(
+                    "default_model references model '{}' which is not in provider '{}' models list",
+                    model_ref.model_id, model_ref.provider_name
+                ),
+                source: None,
+            });
+        }
+
+        if provider_config.api_key.is_empty() {
+            return Err(ScodeError::ConfigError {
+                message: format!(
+                    "provider '{}' has an empty api_key",
+                    model_ref.provider_name
+                ),
+                source: None,
+            });
+        }
+
+        Ok(())
+    }
+
+    /// 列出所有 provider 的所有可用模型，返回 "provider_name/model_id" 列表
+    pub fn list_all_models(&self) -> Vec<String> {
+        let mut result = Vec::new();
+        for (name, config) in &self.providers {
+            for model in &config.models {
+                result.push(format!("{}/{}", name, model));
+            }
+        }
+        result.sort();
+        result
+    }
 }
 
 impl Default for ScodeConfig {
@@ -54,7 +151,8 @@ impl Default for ScodeConfig {
         providers.insert(
             "anthropic".to_string(),
             ProviderConfig {
-                api_key: "${ANTHROPIC_API_KEY}".to_string(),
+                provider_type: None,
+                api_key: "${ANTHROPIC_API_KEY:-}".to_string(),
                 base_url: Some("https://api.anthropic.com".to_string()),
                 models: vec![
                     "claude-sonnet-4-6".to_string(),
@@ -66,7 +164,8 @@ impl Default for ScodeConfig {
         providers.insert(
             "openai".to_string(),
             ProviderConfig {
-                api_key: "${OPENAI_API_KEY}".to_string(),
+                provider_type: None,
+                api_key: "${OPENAI_API_KEY:-}".to_string(),
                 base_url: Some("https://api.openai.com/v1".to_string()),
                 models: vec![],
                 max_tokens: None,
@@ -104,7 +203,7 @@ pub struct GeneralConfig {
 impl Default for GeneralConfig {
     fn default() -> Self {
         Self {
-            default_model: "claude-sonnet-4-6".to_string(),
+            default_model: "anthropic/claude-sonnet-4-6".to_string(),
             theme: Theme::Dark,
             language: "zh-CN".to_string(),
             log_level: LogLevel::Info,
@@ -151,6 +250,9 @@ impl Default for LogLevel {
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Default)]
 #[serde(default)]
 pub struct ProviderConfig {
+    /// Provider 实现类型（如 "anthropic"、"openai"），省略时默认等于配置 key 名
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub provider_type: Option<String>,
     /// API 密钥（可含 ${ENV_VAR} 占位符，替换在 spec 04 处理）
     pub api_key: String,
     /// API 基础 URL
@@ -161,6 +263,13 @@ pub struct ProviderConfig {
     /// 单次响应最大 token 数
     #[serde(skip_serializing_if = "Option::is_none")]
     pub max_tokens: Option<u32>,
+}
+
+impl ProviderConfig {
+    /// 返回 provider 实现类型，省略时使用 fallback（通常为配置 key 名）
+    pub fn resolve_type<'a>(&'a self, key_name: &'a str) -> &'a str {
+        self.provider_type.as_deref().unwrap_or(key_name)
+    }
 }
 
 // ──────────────────────────────────────────
@@ -302,7 +411,7 @@ mod tests {
     fn test_deserialize_full_yaml() {
         let yaml = r#"
 general:
-  default_model: "claude-sonnet-4-6"
+  default_model: "anthropic/claude-sonnet-4-6"
   theme: dark
   language: "en-US"
   log_level: debug
@@ -333,7 +442,7 @@ keybindings:
   scroll_down: "Down"
 "#;
         let config = ScodeConfig::from_yaml_str(yaml).unwrap();
-        assert_eq!(config.general.default_model, "claude-sonnet-4-6");
+        assert_eq!(config.general.default_model, "anthropic/claude-sonnet-4-6");
         assert_eq!(config.general.theme, Theme::Dark);
         assert_eq!(config.general.language, "en-US");
         assert_eq!(config.general.log_level, LogLevel::Debug);
@@ -355,11 +464,10 @@ keybindings:
     fn test_missing_optional_fields_use_defaults() {
         let yaml = r#"
 general:
-  default_model: "gpt-4"
+  default_model: "openai/gpt-4"
 "#;
         let config = ScodeConfig::from_yaml_str(yaml).unwrap();
-        assert_eq!(config.general.default_model, "gpt-4");
-        // 其余字段应等于默认值
+        assert_eq!(config.general.default_model, "openai/gpt-4");
         assert_eq!(config.general.theme, Theme::Dark);
         assert_eq!(config.general.language, "zh-CN");
         assert_eq!(config.general.log_level, LogLevel::Info);
@@ -378,7 +486,7 @@ general:
     fn test_invalid_enum_value_errors() {
         let yaml = r#"
 general:
-  default_model: "test"
+  default_model: "test/model"
   theme: rainbow
 "#;
         let result = ScodeConfig::from_yaml_str(yaml);
@@ -409,8 +517,7 @@ context:
     #[test]
     fn test_default_values_are_reasonable() {
         let config = ScodeConfig::default();
-        // 检查关键默认值
-        assert_eq!(config.general.default_model, "claude-sonnet-4-6");
+        assert_eq!(config.general.default_model, "anthropic/claude-sonnet-4-6");
         assert_eq!(config.general.theme, Theme::Dark);
         assert_eq!(config.general.language, "zh-CN");
         assert_eq!(config.general.log_level, LogLevel::Info);
@@ -421,13 +528,134 @@ context:
         assert_eq!(config.retry.initial_delay_ms, 1000);
         assert_eq!(config.retry.max_delay_ms, 60_000);
         assert_eq!(config.retry.backoff_multiplier, 2.0);
-        // providers 应包含 anthropic 和 openai
         assert!(config.providers.contains_key("anthropic"));
         assert!(config.providers.contains_key("openai"));
         assert_eq!(
             config.providers["anthropic"].api_key,
-            "${ANTHROPIC_API_KEY}"
+            "${ANTHROPIC_API_KEY:-}"
         );
+    }
+
+    // ── parse_model_ref ──
+
+    #[test]
+    fn test_parse_model_ref_valid() {
+        let r = ScodeConfig::parse_model_ref("anthropic/claude-sonnet-4-6").unwrap();
+        assert_eq!(r.provider_name, "anthropic");
+        assert_eq!(r.model_id, "claude-sonnet-4-6");
+    }
+
+    #[test]
+    fn test_parse_model_ref_with_slash_in_model() {
+        let r = ScodeConfig::parse_model_ref("openai/gpt-4o/mini").unwrap();
+        assert_eq!(r.provider_name, "openai");
+        assert_eq!(r.model_id, "gpt-4o/mini");
+    }
+
+    #[test]
+    fn test_parse_model_ref_invalid_no_slash() {
+        assert!(ScodeConfig::parse_model_ref("claude-sonnet-4-6").is_err());
+    }
+
+    #[test]
+    fn test_parse_model_ref_invalid_empty_parts() {
+        assert!(ScodeConfig::parse_model_ref("/model").is_err());
+        assert!(ScodeConfig::parse_model_ref("provider/").is_err());
+    }
+
+    // ── validate ──
+
+    #[test]
+    fn test_validate_valid_config() {
+        let config = make_test_config("anthropic/claude-sonnet-4-6", "sk-test");
+        assert!(config.validate().is_ok());
+    }
+
+    #[test]
+    fn test_validate_missing_provider() {
+        let config = make_test_config("nonexistent/model", "sk-test");
+        assert!(config.validate().is_err());
+    }
+
+    #[test]
+    fn test_validate_missing_model_in_list() {
+        let config = make_test_config("anthropic/unknown-model", "sk-test");
+        assert!(config.validate().is_err());
+    }
+
+    #[test]
+    fn test_validate_empty_api_key() {
+        let config = make_test_config("anthropic/claude-sonnet-4-6", "");
+        assert!(config.validate().is_err());
+    }
+
+    // ── provider_type ──
+
+    #[test]
+    fn test_provider_type_defaults_to_key_name() {
+        let pc = ProviderConfig::default();
+        assert_eq!(pc.resolve_type("anthropic"), "anthropic");
+    }
+
+    #[test]
+    fn test_provider_type_explicit() {
+        let pc = ProviderConfig {
+            provider_type: Some("anthropic".to_string()),
+            ..Default::default()
+        };
+        assert_eq!(pc.resolve_type("anthropic-work"), "anthropic");
+    }
+
+    // ── multi-account provider_type yaml ──
+
+    #[test]
+    fn test_deserialize_provider_type_field() {
+        let yaml = r#"
+general:
+  default_model: "work/claude-sonnet-4-6"
+providers:
+  work:
+    provider_type: anthropic
+    api_key: "sk-work"
+    models: ["claude-sonnet-4-6"]
+"#;
+        let config = ScodeConfig::from_yaml_str(yaml).unwrap();
+        let pc = &config.providers["work"];
+        assert_eq!(pc.provider_type, Some("anthropic".to_string()));
+        assert_eq!(pc.resolve_type("work"), "anthropic");
+    }
+
+    // ── list_all_models ──
+
+    #[test]
+    fn test_list_all_models() {
+        let config = make_test_config("anthropic/claude-sonnet-4-6", "sk-test");
+        let models = config.list_all_models();
+        assert!(models.contains(&"anthropic/claude-sonnet-4-6".to_string()));
+    }
+
+    // ── helpers ──
+
+    fn make_test_config(default_model: &str, api_key: &str) -> ScodeConfig {
+        let mut providers = HashMap::new();
+        providers.insert(
+            "anthropic".to_string(),
+            ProviderConfig {
+                provider_type: None,
+                api_key: api_key.to_string(),
+                base_url: Some("https://api.anthropic.com".to_string()),
+                models: vec!["claude-sonnet-4-6".to_string()],
+                max_tokens: Some(8192),
+            },
+        );
+        ScodeConfig {
+            general: GeneralConfig {
+                default_model: default_model.to_string(),
+                ..Default::default()
+            },
+            providers,
+            ..Default::default()
+        }
     }
 
     #[test]

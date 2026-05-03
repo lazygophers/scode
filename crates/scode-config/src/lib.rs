@@ -14,8 +14,8 @@ pub mod model;
 // 重导出核心类型，方便调用方直接使用
 pub use loader::{find_project_config, ConfigLoader, ConfigOverrides};
 pub use model::{
-    ContextConfig, ContextStrategy, GeneralConfig, KeybindingsConfig, LogLevel, PluginConfig,
-    ProviderConfig, RetryConfig, ScodeConfig, Theme,
+    ContextConfig, ContextStrategy, GeneralConfig, KeybindingsConfig, LogLevel, ModelRef,
+    PluginConfig, ProviderConfig, RetryConfig, ScodeConfig, Theme,
 };
 
 /// 将 ScodeConfig 序列化为 YAML 并写入指定文件。
@@ -113,7 +113,9 @@ mod tests {
 
         // 创建现有文件
         std::fs::write(&path, "old content").unwrap();
-        assert!(std::fs::read_to_string(&path).unwrap().contains("old content"));
+        assert!(std::fs::read_to_string(&path)
+            .unwrap()
+            .contains("old content"));
 
         save_to_file(&config, &path).unwrap();
 

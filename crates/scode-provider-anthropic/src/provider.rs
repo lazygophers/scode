@@ -87,6 +87,8 @@ enum ProviderState {
 pub struct AnthropicProvider {
     /// 插件元数据
     metadata: PluginMetadata,
+    /// 在 config.providers 中的 key 名（支持多账号，如 "anthropic-work"）
+    config_name: String,
     /// HTTP 客户端（init 后创建）
     client: Option<AnthropicClient>,
     /// 当前状态
@@ -193,22 +195,28 @@ impl Plugin for AnthropicProvider {
     }
 
     fn init(&mut self, config: &ScodeConfig) -> Result<()> {
-        info!("Initializing Anthropic provider");
+        info!(config_name = %self.config_name, "Initializing Anthropic provider");
 
         // 1. 读取 provider 配置
         let provider_config =
             config
                 .providers
-                .get(PROVIDER_NAME)
+                .get(&self.config_name)
                 .ok_or_else(|| ScodeError::ConfigError {
-                    message: format!("provider '{}' not found in config.providers", PROVIDER_NAME),
+                    message: format!(
+                        "provider '{}' not found in config.providers",
+                        self.config_name
+                    ),
                     source: None,
                 })?;
 
         // 2. 校验 api_key
         if provider_config.api_key.is_empty() {
             return Err(ScodeError::ConfigError {
-                message: "Anthropic API key is empty. Set providers.anthropic.api_key in config or ANTHROPIC_API_KEY env var.".to_string(),
+                message: format!(
+                    "Anthropic API key is empty for provider '{}'. Set providers.{}.api_key in config.",
+                    self.config_name, self.config_name
+                ),
                 source: None,
             });
         }
@@ -383,17 +391,19 @@ impl LlmProvider for AnthropicProvider {
 
 /// 创建未初始化的 AnthropicProvider 实例
 ///
+/// `config_name` 是在 `config.providers` 中的 key 名（如 "anthropic"、"anthropic-work"）。
 /// 返回的实例需要先调用 `init()` 才能使用。
-pub fn create_anthropic_provider() -> AnthropicProvider {
+pub fn create_anthropic_provider(config_name: &str) -> AnthropicProvider {
     AnthropicProvider {
         metadata: PluginMetadata {
-            name: PROVIDER_NAME.to_string(),
+            name: config_name.to_string(),
             version: PROVIDER_VERSION.to_string(),
             plugin_type: PluginType::LlmProvider,
-            description: "Anthropic Claude API provider".to_string(),
+            description: format!("Anthropic Claude API provider ({})", config_name),
             author: "scode".to_string(),
             dependencies: vec![],
         },
+        config_name: config_name.to_string(),
         client: None,
         state: ProviderState::Created,
         models: vec![],
@@ -404,11 +414,17 @@ pub fn create_anthropic_provider() -> AnthropicProvider {
 
 /// 创建 AnthropicProvider，初始化并注册到 PluginRegistry
 ///
+/// `config_name` 是在 `config.providers` 中的 key 名。
+///
 /// # Errors
 /// - `ScodeError::ConfigError`: api_key 为空或 provider 配置缺失
 /// - `ScodeError::PluginError`: 同名插件已注册
-pub fn register_anthropic(registry: &mut PluginRegistry, config: &ScodeConfig) -> Result<()> {
-    let mut provider = create_anthropic_provider();
+pub fn register_anthropic(
+    registry: &mut PluginRegistry,
+    config: &ScodeConfig,
+    config_name: &str,
+) -> Result<()> {
+    let mut provider = create_anthropic_provider(config_name);
     provider.init(config)?;
     registry.register(PluginInstance::Llm(Box::new(provider)))?;
     info!("Anthropic provider registered");
@@ -430,6 +446,7 @@ mod tests {
         providers.insert(
             "anthropic".to_string(),
             ProviderConfig {
+                provider_type: None,
                 api_key: api_key.to_string(),
                 base_url: None,
                 models: vec![],
@@ -455,7 +472,7 @@ mod tests {
 
     #[test]
     fn test_create_provider() {
-        let provider = create_anthropic_provider();
+        let provider = create_anthropic_provider("anthropic");
 
         assert_eq!(provider.metadata.name, "anthropic");
         assert_eq!(provider.metadata.plugin_type, PluginType::LlmProvider);
@@ -468,7 +485,7 @@ mod tests {
 
     #[test]
     fn test_init_success() {
-        let mut provider = create_anthropic_provider();
+        let mut provider = create_anthropic_provider("anthropic");
         let config = test_config("sk-test-key-123");
 
         let result = provider.init(&config);
@@ -481,7 +498,7 @@ mod tests {
 
     #[test]
     fn test_init_empty_api_key() {
-        let mut provider = create_anthropic_provider();
+        let mut provider = create_anthropic_provider("anthropic");
         let config = test_config("");
 
         let result = provider.init(&config);
@@ -497,7 +514,7 @@ mod tests {
 
     #[test]
     fn test_init_missing_provider_config() {
-        let mut provider = create_anthropic_provider();
+        let mut provider = create_anthropic_provider("anthropic");
         let config = ScodeConfig {
             providers: HashMap::new(),
             ..ScodeConfig::default()
@@ -516,7 +533,7 @@ mod tests {
 
     #[test]
     fn test_init_with_model_filter() {
-        let mut provider = create_anthropic_provider();
+        let mut provider = create_anthropic_provider("anthropic");
         let config = test_config_with_models("sk-test-key", vec!["claude-sonnet-4-6".to_string()]);
 
         provider.init(&config).unwrap();
@@ -526,7 +543,7 @@ mod tests {
 
     #[test]
     fn test_init_with_custom_max_tokens() {
-        let mut provider = create_anthropic_provider();
+        let mut provider = create_anthropic_provider("anthropic");
         let mut config = test_config("sk-test-key");
         config.providers.get_mut("anthropic").unwrap().max_tokens = Some(4096);
 
@@ -536,7 +553,7 @@ mod tests {
 
     #[test]
     fn test_init_with_custom_base_url() {
-        let mut provider = create_anthropic_provider();
+        let mut provider = create_anthropic_provider("anthropic");
         let mut config = test_config("sk-test-key");
         config.providers.get_mut("anthropic").unwrap().base_url =
             Some("https://custom.api.com".to_string());
@@ -550,7 +567,7 @@ mod tests {
 
     #[test]
     fn test_start_after_init() {
-        let mut provider = create_anthropic_provider();
+        let mut provider = create_anthropic_provider("anthropic");
         let config = test_config("sk-test-key");
         provider.init(&config).unwrap();
 
@@ -561,14 +578,14 @@ mod tests {
 
     #[test]
     fn test_start_without_init() {
-        let mut provider = create_anthropic_provider();
+        let mut provider = create_anthropic_provider("anthropic");
         let result = provider.start();
         assert!(result.is_err());
     }
 
     #[test]
     fn test_stop() {
-        let mut provider = create_anthropic_provider();
+        let mut provider = create_anthropic_provider("anthropic");
         let config = test_config("sk-test-key");
         provider.init(&config).unwrap();
         provider.start().unwrap();
@@ -583,7 +600,7 @@ mod tests {
 
     #[test]
     fn test_health_created() {
-        let provider = create_anthropic_provider();
+        let provider = create_anthropic_provider("anthropic");
         match provider.health() {
             HealthStatus::Unhealthy(msg) => {
                 assert!(msg.contains("not initialized"));
@@ -594,7 +611,7 @@ mod tests {
 
     #[test]
     fn test_health_initialized() {
-        let mut provider = create_anthropic_provider();
+        let mut provider = create_anthropic_provider("anthropic");
         let config = test_config("sk-test-key");
         provider.init(&config).unwrap();
 
@@ -608,7 +625,7 @@ mod tests {
 
     #[test]
     fn test_health_running() {
-        let mut provider = create_anthropic_provider();
+        let mut provider = create_anthropic_provider("anthropic");
         let config = test_config("sk-test-key");
         provider.init(&config).unwrap();
         provider.start().unwrap();
@@ -618,7 +635,7 @@ mod tests {
 
     #[test]
     fn test_health_stopped() {
-        let mut provider = create_anthropic_provider();
+        let mut provider = create_anthropic_provider("anthropic");
         let config = test_config("sk-test-key");
         provider.init(&config).unwrap();
         provider.start().unwrap();
@@ -636,7 +653,7 @@ mod tests {
 
     #[tokio::test]
     async fn test_models_returns_configured_list() {
-        let mut provider = create_anthropic_provider();
+        let mut provider = create_anthropic_provider("anthropic");
         let config = test_config("sk-test-key");
         provider.init(&config).unwrap();
 
@@ -653,7 +670,7 @@ mod tests {
 
     #[test]
     fn test_count_tokens() {
-        let provider = create_anthropic_provider();
+        let provider = create_anthropic_provider("anthropic");
 
         // EstimateCounter 默认 chars_per_token = 4.0
         let count = provider.count_tokens("Hello, world!").unwrap();
@@ -664,7 +681,7 @@ mod tests {
 
     #[test]
     fn test_count_tokens_empty() {
-        let provider = create_anthropic_provider();
+        let provider = create_anthropic_provider("anthropic");
         let count = provider.count_tokens("").unwrap();
         assert_eq!(count, 0);
     }
@@ -771,7 +788,7 @@ mod tests {
 
     #[tokio::test]
     async fn test_chat_not_running_returns_error() {
-        let provider = create_anthropic_provider();
+        let provider = create_anthropic_provider("anthropic");
         let messages = vec![];
         let options = ChatOptions::default();
 
@@ -794,7 +811,7 @@ mod tests {
         let mut registry = PluginRegistry::new();
         let config = test_config("sk-test-key");
 
-        let result = register_anthropic(&mut registry, &config);
+        let result = register_anthropic(&mut registry, &config, "anthropic");
         assert!(result.is_ok());
 
         // 验证已注册
@@ -807,8 +824,8 @@ mod tests {
         let mut registry = PluginRegistry::new();
         let config = test_config("sk-test-key");
 
-        register_anthropic(&mut registry, &config).unwrap();
-        let result = register_anthropic(&mut registry, &config);
+        register_anthropic(&mut registry, &config, "anthropic").unwrap();
+        let result = register_anthropic(&mut registry, &config, "anthropic");
         assert!(result.is_err());
     }
 
@@ -817,7 +834,7 @@ mod tests {
         let mut registry = PluginRegistry::new();
         let config = test_config(""); // 空 API key
 
-        let result = register_anthropic(&mut registry, &config);
+        let result = register_anthropic(&mut registry, &config, "anthropic");
         assert!(result.is_err());
     }
 
@@ -836,6 +853,7 @@ mod tests {
             providers.insert(
                 "anthropic".to_string(),
                 ProviderConfig {
+                    provider_type: None,
                     api_key: api_key.to_string(),
                     base_url: Some(server_url.to_string()),
                     models: vec![],
@@ -883,7 +901,7 @@ mod tests {
                 .await;
 
             // 创建并初始化 provider
-            let mut provider = create_anthropic_provider();
+            let mut provider = create_anthropic_provider("anthropic");
             let config = mock_config(&mock_server.uri(), "sk-mock-key");
             provider.init(&config).unwrap();
             provider.start().unwrap();
@@ -956,7 +974,7 @@ mod tests {
                 .mount(&mock_server)
                 .await;
 
-            let mut provider = create_anthropic_provider();
+            let mut provider = create_anthropic_provider("anthropic");
             let config = mock_config(&mock_server.uri(), "sk-mock-key");
             provider.init(&config).unwrap();
             provider.start().unwrap();
@@ -1031,7 +1049,7 @@ mod tests {
                 .mount(&mock_server)
                 .await;
 
-            let mut provider = create_anthropic_provider();
+            let mut provider = create_anthropic_provider("anthropic");
             let config = mock_config(&mock_server.uri(), "sk-mock-key");
             provider.init(&config).unwrap();
             provider.start().unwrap();

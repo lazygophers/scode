@@ -77,9 +77,10 @@ impl ConfigLoader {
     /// 2. 若 global_path 文件存在，读取 → 环境变量替换 → 解析为 Value → merge
     /// 3. 若 project_path 未手动设置，调用 find_project_config(cwd) 查找
     /// 4. 若 project_path 文件存在，读取 → 环境变量替换 → 解析为 Value → merge
-    /// 5. 应用 SCODE_ 前缀环境变量覆盖
-    /// 6. 应用 ConfigOverrides
-    /// 7. 将最终 Value 反序列化为 ScodeConfig
+    /// 5. 应用 ConfigOverrides
+    /// 6. 将最终 Value 反序列化为 ScodeConfig
+    ///
+    /// 调用方应在需要时手动调用 `config.validate()` 校验完整性。
     pub fn load(&self) -> Result<ScodeConfig> {
         // 1. 默认值作为 base
         let default_config = ScodeConfig::default();
@@ -148,13 +149,10 @@ impl ConfigLoader {
             }
         }
 
-        // 5. SCODE_ 前缀环境变量覆盖
-        apply_env_overrides(&mut merged);
-
-        // 6. CLI overrides
+        // 5. CLI overrides
         apply_cli_overrides(&mut merged, &self.overrides);
 
-        // 7. 反序列化为 ScodeConfig
+        // 6. 反序列化为 ScodeConfig
         let config: ScodeConfig =
             serde_yaml::from_value(merged).map_err(|e| ScodeError::ConfigError {
                 message: format!("failed to deserialize merged config: {}", e),
@@ -188,68 +186,6 @@ pub fn find_project_config(start_dir: &Path) -> Option<PathBuf> {
         if !current.pop() {
             return None;
         }
-    }
-}
-
-/// 将 `SCODE_` 前缀的环境变量映射到配置树。
-///
-/// 映射规则：`SCODE_GENERAL_LOG_LEVEL=debug` → `general.log_level = "debug"`
-/// - 前缀 `SCODE_` 后，按 `_` 拆分
-/// - 已知的配置段（general、context、retry、plugins、keybindings、providers）作为顶级键
-/// - 其余部分作为字段名（保留下划线）
-/// - 值优先解析为数字，否则作为字符串
-fn apply_env_overrides(merged: &mut Value) {
-    let prefix = "SCODE_";
-    let known_sections = &[
-        "general",
-        "context",
-        "retry",
-        "plugins",
-        "keybindings",
-        "providers",
-    ];
-
-    for (key, value) in std::env::vars() {
-        if !key.starts_with(prefix) {
-            continue;
-        }
-        let remainder = &key[prefix.len()..];
-        if remainder.is_empty() {
-            continue;
-        }
-
-        // 转为小写以便匹配
-        let remainder_lower = remainder.to_lowercase();
-
-        // 查找第一个已知的配置段
-        let parts: Vec<&str> = remainder_lower.split('_').collect();
-
-        // 找到第一个已知配置段的位置
-        let section_pos = parts.iter().position(|p| known_sections.contains(p));
-
-        let result_parts = if let Some(pos) = section_pos {
-            // 从已知配置段开始，将后续部分合并为字段名
-            let mut result = Vec::new();
-            result.push(parts[pos].to_string());
-            if pos + 1 < parts.len() {
-                result.push(parts[pos + 1..].join("_"));
-            }
-            result
-        } else {
-            // 没有找到已知配置段，将所有部分合并为单个字段名
-            vec![parts.join("_")]
-        };
-
-        // 尝试解析为数字，否则作为字符串
-        let yaml_value = if let Ok(num) = value.parse::<i64>() {
-            Value::Number(serde_yaml::Number::from(num))
-        } else if let Ok(num) = value.parse::<u64>() {
-            Value::Number(serde_yaml::Number::from(num))
-        } else {
-            Value::String(value)
-        };
-
-        set_nested_value(merged, &result_parts, yaml_value);
     }
 }
 
@@ -503,26 +439,6 @@ general:
         let config = loader.load().unwrap();
         assert_eq!(config.general.log_level, LogLevel::Debug);
         assert_eq!(config.general.theme, Theme::Light);
-    }
-
-    #[test]
-    fn test_load_with_env_override() {
-        std::env::set_var("SCODE_GENERAL_LOG_LEVEL", "debug");
-        std::env::set_var("SCODE_CONTEXT_MAX_TOKENS", "12345");
-
-        // 验证环境变量已设置
-        assert_eq!(std::env::var("SCODE_GENERAL_LOG_LEVEL").unwrap(), "debug");
-        assert_eq!(std::env::var("SCODE_CONTEXT_MAX_TOKENS").unwrap(), "12345");
-
-        let loader = ConfigLoader::new()
-            .with_global_path(None)
-            .with_project_path(None);
-        let config = loader.load().unwrap();
-        assert_eq!(config.general.log_level, LogLevel::Debug);
-        assert_eq!(config.context.max_tokens, 12345);
-
-        std::env::remove_var("SCODE_GENERAL_LOG_LEVEL");
-        std::env::remove_var("SCODE_CONTEXT_MAX_TOKENS");
     }
 
     #[test]

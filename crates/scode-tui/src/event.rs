@@ -458,7 +458,10 @@ mod tests {
         // Ctrl+Alt+C 也应该退出（只要包含 CONTROL 修饰符）
         handle_key(
             &mut app,
-            key_event(KeyCode::Char('c'), KeyModifiers::CONTROL | KeyModifiers::ALT),
+            key_event(
+                KeyCode::Char('c'),
+                KeyModifiers::CONTROL | KeyModifiers::ALT,
+            ),
         );
         assert!(!app.running);
     }
@@ -469,7 +472,10 @@ mod tests {
         // Ctrl+Shift+C 也应该退出
         handle_key(
             &mut app,
-            key_event(KeyCode::Char('c'), KeyModifiers::CONTROL | KeyModifiers::SHIFT),
+            key_event(
+                KeyCode::Char('c'),
+                KeyModifiers::CONTROL | KeyModifiers::SHIFT,
+            ),
         );
         assert!(!app.running);
     }
@@ -521,10 +527,7 @@ mod tests {
     #[test]
     fn test_unknown_key_codes() {
         // 测试一些不太常见的键码
-        let key_codes = vec![
-            KeyCode::KeypadBegin,
-            KeyCode::ScrollLock,
-        ];
+        let key_codes = vec![KeyCode::KeypadBegin, KeyCode::ScrollLock];
 
         for key_code in key_codes {
             let mut app = App::new();
@@ -537,11 +540,7 @@ mod tests {
     #[test]
     fn test_ctrl_c_in_all_modes() {
         // 测试Ctrl+C在所有模式下都退出
-        let modes = vec![
-            AppMode::Normal,
-            AppMode::Help,
-            AppMode::Settings,
-        ];
+        let modes = vec![AppMode::Normal, AppMode::Help, AppMode::Settings];
 
         for mode in modes {
             let mut app = App::new();
@@ -569,7 +568,10 @@ mod tests {
         // 数字键应该被忽略
         for n in 0..=9 {
             let mut app = App::new();
-            handle_key(&mut app, key_event(KeyCode::Char((n + '0' as u8) as char), KeyModifiers::NONE));
+            handle_key(
+                &mut app,
+                key_event(KeyCode::Char((n + '0' as u8) as char), KeyModifiers::NONE),
+            );
             assert!(app.running);
         }
     }
@@ -580,7 +582,10 @@ mod tests {
         // Ctrl+Shift+C也应该退出（包含CONTROL修饰符）
         handle_key(
             &mut app,
-            key_event(KeyCode::Char('c'), KeyModifiers::CONTROL | KeyModifiers::SHIFT),
+            key_event(
+                KeyCode::Char('c'),
+                KeyModifiers::CONTROL | KeyModifiers::SHIFT,
+            ),
         );
         assert!(!app.running);
     }
@@ -591,7 +596,10 @@ mod tests {
         // Ctrl+Alt+C也应该退出
         handle_key(
             &mut app,
-            key_event(KeyCode::Char('c'), KeyModifiers::CONTROL | KeyModifiers::ALT),
+            key_event(
+                KeyCode::Char('c'),
+                KeyModifiers::CONTROL | KeyModifiers::ALT,
+            ),
         );
         assert!(!app.running);
     }
@@ -600,10 +608,7 @@ mod tests {
     fn test_question_mark_with_shift() {
         let mut app = App::new();
         // Shift+?应该切换到Help模式
-        handle_key(
-            &mut app,
-            key_event(KeyCode::Char('?'), KeyModifiers::SHIFT),
-        );
+        handle_key(&mut app, key_event(KeyCode::Char('?'), KeyModifiers::SHIFT));
         assert_eq!(app.mode, AppMode::Help);
         assert!(app.running);
     }

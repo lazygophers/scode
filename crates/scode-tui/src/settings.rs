@@ -100,15 +100,8 @@ impl SettingsState {
     fn build_general_fields(&self) -> Vec<SettingsField> {
         let cfg = &self.draft_config.general;
 
-        // 收集所有 provider 的 models 列表作为 default_model 的候选
-        let mut all_models: Vec<String> = self
-            .draft_config
-            .providers
-            .values()
-            .flat_map(|p| p.models.iter().cloned())
-            .collect();
-        all_models.sort();
-        all_models.dedup();
+        // 收集所有 provider/model 组合作为 default_model 的候选
+        let all_models = self.draft_config.list_all_models();
         let model_idx = all_models
             .iter()
             .position(|m| m == &cfg.default_model)
@@ -631,8 +624,8 @@ pub fn render_settings(frame: &mut Frame, area: Rect, state: &SettingsState) {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use scode_config::ProviderConfig;
     use crossterm::event::{KeyEventKind, KeyEventState};
+    use scode_config::ProviderConfig;
 
     // 在所有测试前初始化 I18n
     fn init_i18n() {
@@ -729,6 +722,7 @@ mod tests {
         config.providers.insert(
             "anthropic".to_string(),
             ProviderConfig {
+                provider_type: None,
                 api_key: "sk-test".to_string(),
                 base_url: None,
                 models: vec!["claude-sonnet".to_string()],
@@ -900,10 +894,17 @@ mod tests {
         let mut state = SettingsState::new(&config);
 
         state.selected_field = 1;
-        if let SettingsField::Select { selected: initial, .. } = &state.fields[1] {
+        if let SettingsField::Select {
+            selected: initial, ..
+        } = &state.fields[1]
+        {
             let first = *initial;
             state.toggle_select();
-            if let SettingsField::Select { selected: after_first, .. } = &state.fields[1] {
+            if let SettingsField::Select {
+                selected: after_first,
+                ..
+            } = &state.fields[1]
+            {
                 assert_eq!(*after_first, (first + 1) % 3);
             }
         }
@@ -926,7 +927,10 @@ mod tests {
         let config = ScodeConfig::default();
         let mut state = SettingsState::new(&config);
 
-        let result = handle_settings_key(&mut state, make_key(KeyCode::Char('s'), KeyModifiers::CONTROL));
+        let result = handle_settings_key(
+            &mut state,
+            make_key(KeyCode::Char('s'), KeyModifiers::CONTROL),
+        );
 
         assert_eq!(result, SettingsAction::SaveAndExit);
     }
@@ -949,7 +953,10 @@ mod tests {
         let config = ScodeConfig::default();
         let mut state = SettingsState::new(&config);
 
-        let result = handle_settings_key(&mut state, make_key(KeyCode::BackTab, KeyModifiers::empty()));
+        let result = handle_settings_key(
+            &mut state,
+            make_key(KeyCode::BackTab, KeyModifiers::empty()),
+        );
 
         assert_eq!(result, SettingsAction::Continue);
         assert_eq!(state.active_tab, 3);
@@ -985,7 +992,8 @@ mod tests {
         let config = ScodeConfig::default();
         let mut state = SettingsState::new(&config);
 
-        let result = handle_settings_key(&mut state, make_key(KeyCode::Enter, KeyModifiers::empty()));
+        let result =
+            handle_settings_key(&mut state, make_key(KeyCode::Enter, KeyModifiers::empty()));
 
         assert_eq!(result, SettingsAction::Continue);
         // 对于 Select 字段，Enter 会立即切换值并退出编辑模式
@@ -999,7 +1007,8 @@ mod tests {
         let mut state = SettingsState::new(&config);
         state.editing = true;
 
-        let result = handle_settings_key(&mut state, make_key(KeyCode::Enter, KeyModifiers::empty()));
+        let result =
+            handle_settings_key(&mut state, make_key(KeyCode::Enter, KeyModifiers::empty()));
 
         assert_eq!(result, SettingsAction::Continue);
         assert!(!state.editing);
@@ -1024,7 +1033,8 @@ mod tests {
         let config = ScodeConfig::default();
         let mut state = SettingsState::new(&config);
 
-        let result = handle_settings_key(&mut state, make_key(KeyCode::Down, KeyModifiers::empty()));
+        let result =
+            handle_settings_key(&mut state, make_key(KeyCode::Down, KeyModifiers::empty()));
 
         assert_eq!(result, SettingsAction::Continue);
         assert_eq!(state.selected_field, 1);
@@ -1036,7 +1046,8 @@ mod tests {
         let config = ScodeConfig::default();
         let mut state = SettingsState::new(&config);
 
-        let result = handle_settings_key(&mut state, make_key(KeyCode::F(1), KeyModifiers::empty()));
+        let result =
+            handle_settings_key(&mut state, make_key(KeyCode::F(1), KeyModifiers::empty()));
 
         assert_eq!(result, SettingsAction::Continue);
     }
@@ -1048,7 +1059,10 @@ mod tests {
         let mut state = SettingsState::new(&config);
         state.editing = false;
 
-        let result = handle_settings_key(&mut state, make_key(KeyCode::Char('a'), KeyModifiers::empty()));
+        let result = handle_settings_key(
+            &mut state,
+            make_key(KeyCode::Char('a'), KeyModifiers::empty()),
+        );
 
         assert_eq!(result, SettingsAction::Continue);
     }
@@ -1075,7 +1089,10 @@ mod tests {
         // 修改draft_config不影响original_config
         state.draft_config.general.language = "en".to_string();
 
-        assert_ne!(state.draft_config.general.language, state.original_config.general.language);
+        assert_ne!(
+            state.draft_config.general.language,
+            state.original_config.general.language
+        );
     }
 
     // ── 测试 15: 字段类型检测 ──
@@ -1109,6 +1126,7 @@ mod tests {
         config.providers.insert(
             "test1".to_string(),
             ProviderConfig {
+                provider_type: None,
                 api_key: "key1".to_string(),
                 base_url: None,
                 models: vec!["model1".to_string()],
@@ -1118,6 +1136,7 @@ mod tests {
         config.providers.insert(
             "test2".to_string(),
             ProviderConfig {
+                provider_type: None,
                 api_key: "key2".to_string(),
                 base_url: Some("http://test.com".to_string()),
                 models: vec!["model2".to_string()],
@@ -1243,6 +1262,7 @@ mod tests {
         config.providers.insert(
             "test-provider".to_string(),
             ProviderConfig {
+                provider_type: None,
                 api_key: "test-key".to_string(),
                 base_url: Some("https://test.com".to_string()),
                 models: vec!["model1".to_string(), "model2".to_string()],
@@ -1263,7 +1283,10 @@ mod tests {
         let mut state = SettingsState::new(&config);
 
         // 测试Ctrl+S (保存并退出)
-        let result = handle_settings_key(&mut state, make_key(KeyCode::Char('s'), KeyModifiers::CONTROL));
+        let result = handle_settings_key(
+            &mut state,
+            make_key(KeyCode::Char('s'), KeyModifiers::CONTROL),
+        );
         assert_eq!(result, SettingsAction::SaveAndExit);
     }
 
@@ -1381,7 +1404,9 @@ mod tests {
 
         // 设置无效的选择索引
         state.selected_field = 999;
-        state.selected_field = state.selected_field.min(state.fields.len().saturating_sub(1));
+        state.selected_field = state
+            .selected_field
+            .min(state.fields.len().saturating_sub(1));
 
         // 验证索引被纠正
         assert!(state.selected_field < state.fields.len());

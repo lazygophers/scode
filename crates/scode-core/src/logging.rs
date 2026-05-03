@@ -460,13 +460,13 @@ mod tests {
     #[test]
     fn test_is_leap_year_edge_cases() {
         // 测试闰年的边界情况
-        assert!(is_leap_year(0));      // 数学上，0年能被400整除，是闰年
-        assert!(!is_leap_year(100));   // 100年不是闰年
-        assert!(is_leap_year(400));    // 400年是闰年
-        assert!(is_leap_year(1600));   // 1600年是闰年
-        assert!(!is_leap_year(1700));  // 1700年不是闰年
-        assert!(!is_leap_year(1800));  // 1800年不是闰年
-        assert!(is_leap_year(2000));   // 2000年是闰年
+        assert!(is_leap_year(0)); // 数学上，0年能被400整除，是闰年
+        assert!(!is_leap_year(100)); // 100年不是闰年
+        assert!(is_leap_year(400)); // 400年是闰年
+        assert!(is_leap_year(1600)); // 1600年是闰年
+        assert!(!is_leap_year(1700)); // 1700年不是闰年
+        assert!(!is_leap_year(1800)); // 1800年不是闰年
+        assert!(is_leap_year(2000)); // 2000年是闰年
     }
 
     #[test]

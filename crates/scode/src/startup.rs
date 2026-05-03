@@ -79,9 +79,22 @@ pub fn bootstrap(cli: &Cli) -> RuntimeState {
     let mut registry = PluginRegistry::new();
 
     // ── 步骤 7: 注册内置插件
-    //    provider-anthropic
-    if let Err(e) = register_anthropic(&mut registry, &config) {
-        warn!("Failed to register Anthropic provider: {e}");
+    //    遍历所有 provider 配置，按 provider_type 注册对应实现
+    for (name, provider_config) in &config.providers {
+        let provider_type = provider_config.resolve_type(name);
+        match provider_type {
+            "anthropic" => {
+                if let Err(e) = register_anthropic(&mut registry, &config, name) {
+                    warn!("Failed to register Anthropic provider '{}': {e}", name);
+                }
+            }
+            other => {
+                warn!(
+                    "Unknown provider type '{}' for config '{}', skipping",
+                    other, name
+                );
+            }
+        }
     }
     //    renderer-markdown（由 scode-render crate 提供）
     // TODO: register_markdown_renderer(&mut registry) 当 spec 实现后取消注释

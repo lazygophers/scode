@@ -8,8 +8,8 @@ use std::path::PathBuf;
 #[derive(Parser, Debug)]
 #[command(name = "scode", version = env!("SCODE_VERSION"), about)]
 pub struct Cli {
-    /// 覆盖默认模型
-    #[arg(short, long)]
+    /// 覆盖默认模型（格式: provider/model，如 anthropic/claude-sonnet-4-6）
+    #[arg(short, long, value_name = "PROVIDER/MODEL")]
     pub model: Option<String>,
 
     /// 指定配置文件路径
