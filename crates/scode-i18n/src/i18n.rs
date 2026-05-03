@@ -275,12 +275,14 @@ app:
     #[test]
     fn test_current_locale() {
         let _ = I18n::init("zh-CN");
+        let _ = I18n::set_locale("zh-CN");
         assert_eq!(I18n::current_locale(), "zh-CN");
     }
 
     #[test]
     fn test_available_locales() {
         let _ = I18n::init("zh-CN");
+        let _ = I18n::set_locale("zh-CN");
         let locales = I18n::available_locales();
         assert!(locales.contains(&"zh-CN".to_string()));
         assert!(locales.contains(&"en".to_string()));
@@ -289,6 +291,7 @@ app:
     #[test]
     fn test_set_locale_to_en() {
         let _ = I18n::init("zh-CN");
+        let _ = I18n::set_locale("zh-CN");
         let result = I18n::set_locale("en");
         assert!(result.is_ok());
         assert_eq!(I18n::get("tui.status_bar.model"), "Model");
@@ -303,6 +306,7 @@ app:
     #[test]
     fn test_set_locale_unavailable() {
         let _ = I18n::init("zh-CN");
+        let _ = I18n::set_locale("zh-CN");
         let result = I18n::set_locale("fr-FR");
         assert!(result.is_err());
     }

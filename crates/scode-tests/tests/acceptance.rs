@@ -36,8 +36,12 @@ fn ac_02_all_tests_pass() {
 
 /// AC-03: clippy 无警告。
 /// 验证: `cargo clippy --workspace -- -D warnings`
+/// 跳过条件：设置 SKIP_ACCEPTANCE_CARGO_TESTS=1 环境变量时跳过
 #[test]
 fn ac_03_clippy_clean() {
+    if std::env::var("SKIP_ACCEPTANCE_CARGO_TESTS").is_ok() {
+        return;
+    }
     Command::new("cargo")
         .args(["clippy", "--workspace", "--", "-D", "warnings"])
         .assert()
@@ -46,8 +50,12 @@ fn ac_03_clippy_clean() {
 
 /// AC-04: 代码格式符合 rustfmt。
 /// 验证: `cargo fmt --all -- --check`
+/// 跳过条件：设置 SKIP_ACCEPTANCE_CARGO_TESTS=1 环境变量时跳过
 #[test]
 fn ac_04_fmt_check() {
+    if std::env::var("SKIP_ACCEPTANCE_CARGO_TESTS").is_ok() {
+        return;
+    }
     Command::new("cargo")
         .args(["fmt", "--all", "--", "--check"])
         .assert()
@@ -56,8 +64,12 @@ fn ac_04_fmt_check() {
 
 /// AC-05: 文档构建无错误。
 /// 验证: `cargo doc --workspace --no-deps`
+/// 跳过条件：设置 SKIP_ACCEPTANCE_CARGO_TESTS=1 环境变量时跳过
 #[test]
 fn ac_05_docs_build() {
+    if std::env::var("SKIP_ACCEPTANCE_CARGO_TESTS").is_ok() {
+        return;
+    }
     Command::new("cargo")
         .args(["doc", "--workspace", "--no-deps"])
         .assert()

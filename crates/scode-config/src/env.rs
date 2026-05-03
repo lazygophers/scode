@@ -172,6 +172,10 @@ mod tests {
 
     #[test]
     fn test_expand_in_value_mapping() {
+        // 确保环境变量未设置，避免并发测试干扰
+        std::env::remove_var("VAR1");
+        std::env::remove_var("VAR2");
+
         let mut value: serde_yaml::Value = serde_yaml::from_str(
             r#"
 key1: "${VAR1:-default1}"
@@ -201,6 +205,10 @@ key3: "${VAR2:-default2}"
 
     #[test]
     fn test_expand_in_value_sequence() {
+        // 确保环境变量未设置，避免并发测试干扰
+        std::env::remove_var("VAR1");
+        std::env::remove_var("VAR2");
+
         let mut value: serde_yaml::Value = serde_yaml::from_str(
             r#"
 - "${VAR1:-default1}"

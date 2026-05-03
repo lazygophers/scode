@@ -1,4 +1,4 @@
-.PHONY: verify check test clippy clean install uninstall
+.PHONY: verify check test clippy clean install uninstall test-acceptance
 
 INSTALL_DIR = $(HOME)/.scode/bin
 
@@ -8,7 +8,13 @@ check:
 	cargo check --workspace
 
 test:
-	cargo test --workspace
+	SKIP_ACCEPTANCE_CARGO_TESTS=1 cargo test --workspace --lib --bins -- --test-threads=1
+
+test-acceptance:
+	cargo test --workspace --test acceptance
+
+test-unit:
+	SKIP_ACCEPTANCE_CARGO_TESTS=1 cargo test --workspace --lib --bins
 
 clippy:
 	cargo clippy --workspace -- -D warnings
@@ -24,9 +30,9 @@ install:
 		echo '# scode' >> $(HOME)/.zshrc && \
 		echo 'export PATH="$(INSTALL_DIR):$$PATH"' >> $(HOME)/.zshrc; \
 		echo "Added to PATH in ~/.zshrc"; \
-	else \
-		echo "PATH already configured in ~/.zshrc"; \
-	fi
+		else \
+			echo "PATH already configured in ~/.zshrc"; \
+		fi
 	@echo "Installed to $(INSTALL_DIR)/scode"
 
 uninstall:
